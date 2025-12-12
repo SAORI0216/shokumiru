@@ -1,0 +1,310 @@
+openapi: 3.0.0
+info:
+  title: 成分かんたん比較API
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:4000
+
+paths:
+  # -----------------------------------------------------
+  # 商品登録（POST） & 商品一覧取得（GET）
+  # -----------------------------------------------------
+  /products:
+    post:
+      summary: "商品を登録する（画像アップロード → OCR → タグ生成）"
+      tags:
+        - Products
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                front_image:
+                  type: string
+                  format: binary
+                back_image:
+                  type: string
+                  format: binary
+                product_name:
+                  type: string
+                category:
+                  type: string
+              required:
+                - back_image
+      responses:
+        "201":
+          description: "商品登録完了"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductResponse"
+
+    get:
+      summary: "商品一覧を取得する（カテゴリ・フィルタなし）"
+      tags:
+        - Products
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 商品リスト
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  # -----------------------------------------------------
+  # 個別商品取得
+  # -----------------------------------------------------
+  /products/{id}:
+    get:
+      summary: "商品詳細を取得する"
+      tags:
+        - Products
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 商品の詳細データ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetail"
+
+  # -----------------------------------------------------
+  # 商品フィルタ検索
+  # -----------------------------------------------------
+  /products/search:
+    get:
+      summary: "フィルタ検索（アレルゲン・食事制限・添加物）"
+      tags:
+        - Search
+      parameters:
+        - name: milk
+          in: query
+          schema:
+            type: boolean
+        - name: egg
+          in: query
+          schema:
+            type: boolean
+        - name: wheat
+          in: query
+          schema:
+            type: boolean
+        - name: soy
+          in: query
+          schema:
+            type: boolean
+        - name: gluten_free
+          in: query
+          schema:
+            type: boolean
+        - name: vegan
+          in: query
+          schema:
+            type: boolean
+        - name: low_sugar
+          in: query
+          schema:
+            type: boolean
+        - name: processed_oil
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: フィルタ結果の一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  # -----------------------------------------------------
+  # フィルタ一覧（GET） & 作成（POST）
+  # -----------------------------------------------------
+  /filters:
+    get:
+      summary: "ユーザーの保存済みフィルタ一覧"
+      tags:
+        - UserFilters
+      responses:
+        "200":
+          description: フィルタ一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserFilter"
+
+    post:
+      summary: "フィルタを新規作成する"
+      tags:
+        - UserFilters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserFilterInput"
+      responses:
+        "201":
+          description: フィルタ登録完了
+
+  # -----------------------------------------------------
+  # フィルタ更新（PUT）
+  # -----------------------------------------------------
+  /filters/{id}:
+    put:
+      summary: "フィルタを更新する"
+      tags:
+        - UserFilters
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserFilterInput"
+      responses:
+        "200":
+          description: フィルタ更新完了
+
+# =====================================================
+# Components
+# =====================================================
+components:
+  schemas:
+    # ---------------------------
+    # 商品（一覧用）
+    # ---------------------------
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        image_url:
+          type: string
+
+    # ---------------------------
+    # 商品詳細（画像・成分・タグ）
+    # ---------------------------
+    ProductDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        images:
+          type: object
+          properties:
+            front:
+              type: string
+            back:
+              type: string
+        ingredients_text:
+          type: string
+        nutrition_text:
+          type: string
+        tags:
+          $ref: "#/components/schemas/TagSet"
+
+    # ---------------------------
+    # タグセット（成分判定）
+    # ---------------------------
+    TagSet:
+      type: object
+      properties:
+        milk:
+          type: boolean
+        egg:
+          type: boolean
+        wheat:
+          type: boolean
+        soy:
+          type: boolean
+        gluten_free:
+          type: boolean
+        vegan:
+          type: boolean
+        low_sugar:
+          type: boolean
+        processed_oil:
+          type: boolean
+        preservatives:
+          type: boolean
+
+    # ---------------------------
+    # 保存フィルタ（表示用）
+    # ---------------------------
+    UserFilter:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        tags:
+          $ref: "#/components/schemas/TagSet"
+
+    # ---------------------------
+    # フィルタ入力（POST/PUT）
+    # ---------------------------
+    UserFilterInput:
+      type: object
+      properties:
+        name:
+          type: string
+        tags:
+          $ref: "#/components/schemas/TagSet"
+
+    # ---------------------------
+    # 商品登録APIの返却
+    # ---------------------------
+    ProductResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        tags:
+          $ref: "#/components/schemas/TagSet"
