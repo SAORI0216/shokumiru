@@ -1,0 +1,17 @@
+# --- バージョン固定する（安定のため） ---
+fastapi==0.114.0
+uvicorn[standard]==0.23.2
+SQLAlchemy==2.0.23
+psycopg2-binary==2.9.9
+pydantic==2.5.2
+pydantic-settings==2.2.1
+
+# --- バージョンは固定不要（最新でOK） ---
+python-dotenv
+python-multipart
+python-jose[cryptography]
+passlib[bcrypt]
+redis
+stripe
+firebase-admin
+openai
