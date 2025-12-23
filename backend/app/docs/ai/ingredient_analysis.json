@@ -1,0 +1,32 @@
+{
+  "raw_text": "小麦粉、砂糖、練乳、植物油脂",
+  "ai_tags": {
+    "allergen": {
+      "allergen_egg": false,
+      "allergen_milk": true,
+      "allergen_wheat": true,
+      "allergen_buckwheat": false,
+      "allergen_peanut": false,
+      "allergen_walnut": false,
+      "allergen_shrimp": false,
+      "allergen_crab": false
+    },
+    "restriction": {
+      "restriction_vegan": false,
+      "restriction_glutenfree": false
+    },
+    "nutrient": {
+      "nutrient_low_carb": false,
+      "nutrient_low_fat": false,
+      "nutrient_high_protein": false,
+      "nutrient_low_calorie": false
+    },
+    "avoidance": {
+      "avoidance_sodium_nitrite": false,
+      "avoidance_artificial_sweeteners": false,
+      "avoidance_synthetic_colorings": false,
+      "avoidance_preservatives": false
+    }
+  }
+}
+
