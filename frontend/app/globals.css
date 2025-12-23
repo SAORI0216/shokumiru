@@ -1,26 +1,29 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* ===============================
+     Brand / Action Colors
+     =============================== */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-primary: #ff7a05; /* メインカラー（主要CTA・強調ボタン）【オレンジ】 */
+  --color-accent: #06b900; /* アクセント（見出し・強調テキスト）【緑】 */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+  /* ===============================
+     Text Colors
+     =============================== */
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  --color-text-base: #3a2000; /* 基本テキスト（本文・ラベル）【暗いこげ茶色】 */
+
+  /* ===============================
+     Background Colors
+     =============================== */
+
+  --color-bg-base: #f6fdd6; /* 画面全体の背景【薄いきみどり】 */
+  --color-bg-menu: #ffeeba; /* サブ背景 (プルダウンメニュー）【薄いオレンジ】*/
+  --color-white: #ffffff; /* カード・入力欄の背景 【白】*/
+
+  /* ===============================
+     Placeholder / Dummy
+     =============================== */
+  --color-placeholder: #d9d9d9; /* 画像・アイコン仮置き用 【薄いグレー】*/
 }
