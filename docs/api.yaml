@@ -1,20 +1,74 @@
 openapi: 3.0.0
 info:
-  title: 成分かんたん比較API
-  version: 1.0.1
+  title: 成分かんたん比較アプリ「しょくみる」
+  version: 1.1.0
+
 servers:
   - url: http://localhost:4000
 
 tags:
-  - name: Products
-  - name: Search
-  - name: UserFilters
   - name: Categories
+  - name: Products
+  - name: UserFilters
+  - name: Users
 
 paths:
+  # ==================================================
+  # カテゴリ
+  # ==================================================
+  /categories:
+    get:
+      summary: カテゴリ一覧を取得する
+      tags: [Categories]
+      responses:
+        "200":
+          description: カテゴリ一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    get:
+      summary: カテゴリ詳細＋商品一覧を取得する（マイフィルタ適用済）
+      tags: [Categories, Products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: categories.id
+      responses:
+        "200":
+          description: カテゴリ内の商品一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  category:
+                    $ref: "#/components/schemas/Category"
+                  products:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Product"
+                required: [category, products]
+        "404":
+          description: カテゴリが存在しない
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  # ==================================================
+  # 商品
+  # ==================================================
   /products:
     post:
-      summary: 商品を登録する（画像アップロード → OCR → タグ生成）
+      summary: 商品を登録する（画像アップロード → OCR → AI解析）
       tags: [Products]
       requestBody:
         required: true
@@ -26,11 +80,11 @@ paths:
                 front_image:
                   type: string
                   format: binary
-                  description: 商品の表面画像
+                  description: 商品パッケージ表面画像
                 back_image:
                   type: string
                   format: binary
-                  description: 商品の裏面画像（成分表・栄養成分表が写っている想定）
+                  description: 成分表・栄養成分表が写った裏面画像
                 product_name:
                   type: string
                   description: 商品名
@@ -49,58 +103,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProductDetail"
         "400":
-          description: リクエスト不正
+          description: 不正なリクエスト
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-
-    get:
-      summary: 商品一覧を取得する（検索/カテゴリ指定可）
-      tags: [Products]
-      parameters:
-        - name: keyword
-          in: query
-          required: false
-          schema:
-            type: string
-          description: 商品名の部分一致検索（product_name）
-        - name: category_id
-          in: query
-          required: false
-          schema:
-            type: integer
-          description: categories.id
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 100
-            default: 20
-        - name: offset
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 0
-            default: 0
-      responses:
-        "200":
-          description: 商品リスト
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  total:
-                    type: integer
-                  items:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/Product"
-                required: [total, items]
 
   /products/{id}:
     get:
@@ -115,168 +122,44 @@ paths:
           description: products.id
       responses:
         "200":
-          description: 商品の詳細データ
+          description: 商品詳細
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProductDetail"
         "404":
-          description: 見つかりません
+          description: 商品が見つからない
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
 
-  /products/search:
+  # ==================================================
+  # ユーザー（Firebase認証前提）
+  # ==================================================
+  /users/me/products:
     get:
-      summary: フィルタ検索（TagSetで指定した条件に合う商品を検索）
-      tags: [Search]
+      summary: ログインユーザーが登録した商品一覧を取得する
+      tags: [Users, Products]
       description: |
-        TagSet（ユーザーの選択）をクエリで指定して検索します。
-        実装側で product_tags の各種接頭辞（allergen_/restriction_/nutrient_/avoidance_）へマッピングして絞り込みます。
-      parameters:
-        - name: keyword
-          in: query
-          required: false
-          schema:
-            type: string
-          description: 商品名の部分一致検索（product_name）
-        - name: category_id
-          in: query
-          required: false
-          schema:
-            type: integer
-          description: categories.id
-
-        # --- Allergens ---
-        - name: egg
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: milk
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: wheat
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: buckwheat
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: peanut
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: walnut
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: shrimp
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: crab
-          in: query
-          required: false
-          schema: { type: boolean }
-
-        # --- Restrictions ---
-        - name: vegan
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: glutenfree
-          in: query
-          required: false
-          schema: { type: boolean }
-
-        # --- Nutrients ---
-        - name: low_carb
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: low_fat
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: high_protein
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: low_calorie
-          in: query
-          required: false
-          schema: { type: boolean }
-
-        # --- Avoidance (additives etc.) ---
-        - name: sodium_nitrite
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: artificial_sweeteners
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: synthetic_colorings
-          in: query
-          required: false
-          schema: { type: boolean }
-        - name: preservatives
-          in: query
-          required: false
-          schema: { type: boolean }
-
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 100
-            default: 20
-        - name: offset
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 0
-            default: 0
-
+        Firebase認証済みユーザーの firebase_uid を使用。
+        user_id をURLで指定する必要はありません。
       responses:
         "200":
-          description: 検索結果
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  total:
-                    type: integer
-                  items:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/Product"
-                required: [total, items]
-
-  /categories:
-    get:
-      summary: カテゴリ一覧を取得する
-      tags: [Categories]
-      responses:
-        "200":
-          description: カテゴリ一覧
+          description: 登録済み商品一覧
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Category"
+                  $ref: "#/components/schemas/Product"
 
+  # ==================================================
+  # マイフィルタ
+  # ==================================================
   /filters:
     get:
-      summary: ユーザーの保存済みフィルタ一覧
+      summary: 保存済みマイフィルタ一覧を取得する
       tags: [UserFilters]
       responses:
         "200":
@@ -289,7 +172,7 @@ paths:
                   $ref: "#/components/schemas/UserFilter"
 
     post:
-      summary: フィルタを新規作成する
+      summary: マイフィルタを新規作成する
       tags: [UserFilters]
       requestBody:
         required: true
@@ -299,7 +182,7 @@ paths:
               $ref: "#/components/schemas/UserFilterInput"
       responses:
         "201":
-          description: フィルタ登録完了
+          description: 作成完了
           content:
             application/json:
               schema:
@@ -307,7 +190,7 @@ paths:
 
   /filters/{id}:
     put:
-      summary: フィルタを更新する
+      summary: マイフィルタを更新する
       tags: [UserFilters]
       parameters:
         - name: id
@@ -324,12 +207,15 @@ paths:
               $ref: "#/components/schemas/UserFilterInput"
       responses:
         "200":
-          description: フィルタ更新完了
+          description: 更新完了
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/UserFilter"
 
+# ==================================================
+# Components
+# ==================================================
 components:
   schemas:
     Error:
@@ -355,12 +241,11 @@ components:
           type: integer
         name:
           type: string
-        category:
-          $ref: "#/components/schemas/Category"
         image_url:
           type: string
           nullable: true
-          description: 一覧表示用（基本はfront_image_url）
+        category:
+          $ref: "#/components/schemas/Category"
       required: [id, name, category]
 
     ProductImages:
@@ -390,41 +275,34 @@ components:
         nutrition_text:
           type: string
           nullable: true
+        ai_summary:
+          type: string
+          nullable: true
+          description: AIによる補足情報（参考表示）
         tags:
           $ref: "#/components/schemas/TagSet"
       required: [id, name, category, tags]
 
     TagSet:
       type: object
-      description: |
-        ユーザーが選ぶフィルタ項目の集合。
-        実装側で product_tags の各種接頭辞（allergen_/restriction_/nutrient_/avoidance_）へマッピングして扱います。
+      description: ユーザーが設定するマイフィルタ項目
       properties:
-        # Allergens
-        egg: { type: boolean }
-        milk: { type: boolean }
-        wheat: { type: boolean }
-        buckwheat: { type: boolean }
-        peanut: { type: boolean }
-        walnut: { type: boolean }
-        shrimp: { type: boolean }
-        crab: { type: boolean }
-
-        # Restrictions
-        vegan: { type: boolean }
-        glutenfree: { type: boolean }
-
-        # Nutrients
-        low_carb: { type: boolean }
-        low_fat: { type: boolean }
-        high_protein: { type: boolean }
-        low_calorie: { type: boolean }
-
-        # Avoidance (additives etc.)
-        sodium_nitrite: { type: boolean }
-        artificial_sweeteners: { type: boolean }
-        synthetic_colorings: { type: boolean }
-        preservatives: { type: boolean }
+        egg:
+          type: boolean
+        milk:
+          type: boolean
+        wheat:
+          type: boolean
+        peanut:
+          type: boolean
+        vegan:
+          type: boolean
+        gluten_free:
+          type: boolean
+        low_sugar:
+          type: boolean
+        preservatives:
+          type: boolean
 
     UserFilter:
       type: object
