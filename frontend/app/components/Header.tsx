@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 
-export default function Header() {
+type HeaderProps = {
+  onFilterClick?: () => void;
+};
+
+export default function Header({ onFilterClick }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -17,7 +21,10 @@ export default function Header() {
 
         {/* ボタンエリア */}
         <div className="mt-4 flex items-center justify-between">
-          <button className="flex-1 rounded-lg bg-primary px-6 py-3 text-base font-semibold text-white">
+          <button
+            onClick={onFilterClick} // ここを追加
+            className="flex-1 rounded-lg bg-primary px-6 py-3 text-base font-semibold text-white"
+          >
             マイフィルタをカスタマイズ
           </button>
 
