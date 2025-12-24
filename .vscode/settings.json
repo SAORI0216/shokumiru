@@ -24,5 +24,9 @@
   "editor.quickSuggestions": {
     "strings": true
   },
-  "editor.inlineSuggest.enabled": true
+  "editor.inlineSuggest.enabled": true,
+  //Python の解析パス（VSCodeのエラー回避）
+  "python.analysis.extraPaths": [
+    "./backend/app"
+  ]
 }
