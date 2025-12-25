@@ -5,24 +5,32 @@ import Link from "next/link";
 export default function Home() {
   return (
     <div className="min-h-screen bg-bg-base flex items-center justify-center">
-      <main className="mx-auto max-w-[375px] px-4 py-6">
+      <main className="mx-auto max-w-[375px] px-4 py-6 text-center">
         <h1 className="text-lg font-semibold text-primary">成分かんたん比較アプリ</h1>
-        <h1 className="text-lg font-semibold text-primary">しょくみる</h1>
+        <h2 className="mt-2 text-3xl font-bold text-primary text-center">しょくみる</h2>
 
-        <div className="p-10 flex flex-col gap-4">
+        <div className="mt-16 flex flex-col gap-4 items-center">
           <Link
             href="/login"
             className="
-          rounded-md bg-accent
-          px-4 py-2
-          text-sm font-semibold text-white
-          "
+              rounded-md bg-accent
+              px-6 py-3
+              text-base font-semibold text-white
+              w-full text-center
+            "
           >
             ログイン
           </Link>
 
-          <Link href="#" className="px-4 py-2 text-sm font-semibold text-accent underline">
-            アカウント新規登録
+          <Link
+            href="#"
+            className="
+            text-sm font-semibold text-accent
+            transition-colors duration-200
+            hover:text-accent/60 
+            "
+          >
+            アカウント新規登録 &gt;
           </Link>
         </div>
       </main>
