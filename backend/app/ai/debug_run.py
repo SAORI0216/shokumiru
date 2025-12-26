@@ -3,7 +3,7 @@
 from app.core.database import SessionLocal
 from app.ai.service import analyze_and_save_product_tags
 
-RAW_TEXT = "めん（小麦粉（国内製造）、小麦たん白、食塩）、スープ（醤油、砂糖、豆乳、食塩、酵母エキス、ソテードオニオン、トマトピューレー、植物油脂、じゃがいもペースト、昆布エキス、カレー粉、ターメリック）／加工でん粉、かんすい、（一部に小麦・大豆を含む）"
+RAW_TEXT = "小麦粉〔小麦（国産）〕、豆腐〔大豆（国産）、植物油、その他〕、砂糖、植物油、鶏卵、イソマルトオリゴ糖シラップ／膨張剤、香料、植物レシチン"
 
 
 def main():
