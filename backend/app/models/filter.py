@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer,String,Boolean,ForeignKey
-from core.database import Base
+from app.core.database import Base
 
 class UserFilter(Base):
     __tablename__ = "user_filters"

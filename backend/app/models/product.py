@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text, Boolean
 from sqlalchemy.sql import func
-from core.database import Base
+from app.core.database import Base
 
 class Product(Base):
     __tablename__ = "products"
