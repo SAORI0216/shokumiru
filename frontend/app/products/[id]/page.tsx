@@ -1,4 +1,9 @@
+"use client";
+
+import { useState } from "react";
+import { useParams } from "next/navigation";
 import Header from "../../components/Header";
+import FilterPopup from "../../components/FilterPopup";
 
 const products = [
   {
@@ -28,27 +33,20 @@ const FEATURE_LABELS: Record<string, string> = {
   noPreservatives: "保存料不使用",
 };
 
-export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = await params;
-  const productId = Number(resolvedParams.id);
+export default function ProductDetailPage() {
+  const params = useParams<{ id: string }>();
+  const productId = Number(params.id);
 
-  const product = products.find((product) => product.id === productId);
-  const userFilter = {
-    glutenFree: true,
-    vegan: false,
-    lowSugar: true,
-    noPreservatives: false,
-  };
+  const product = products.find((p) => p.id === productId);
 
-  const warningFeatures = Object.keys(userFilter).filter(
-    (key) => userFilter[key] === true && product.features[key] === true
-  );
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  // ここで先にガード
+  // ガード
   if (!product) {
     return (
       <div className="min-h-screen bg-bg-base">
-        <Header />
+        <Header onFilterClick={() => setIsFilterOpen(true)} />
+        <FilterPopup isOpen={isFilterOpen} onClose={() => setIsFilterOpen(false)} />
         <main className="mx-auto max-w-[375px] px-4 py-6">
           <p className="text-sm text-text-base">商品が見つかりません</p>
         </main>
@@ -58,7 +56,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="min-h-screen bg-bg-base">
-      <Header />
+      <Header onFilterClick={() => setIsFilterOpen(true)} />
+      <FilterPopup isOpen={isFilterOpen} onClose={() => setIsFilterOpen(false)} />
+
       <main className="mx-auto max-w-[375px] px-4 py-6">
         <h1 className="text-lg font-bold text-text-base">{product.name}</h1>
 
@@ -72,13 +72,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         ) : (
           <div className="h-48 w-full rounded bg-placeholder" />
         )}
+
         {/* アレルゲン情報 */}
         {product.allergens.length > 0 ? (
           <div className="mt-6">
-            <p className="mb-2 flex items-center gap-1 text-sm font-bold text-red-600">
-              ⚠ この商品に含まれるアレルゲン
-            </p>
-
+            <p className="mb-2 text-sm font-bold text-red-600">⚠ この商品に含まれるアレルゲン</p>
             <div className="flex gap-3">
               {product.allergens.map((allergen) => (
                 <div key={allergen} className="flex flex-col items-center gap-1">
@@ -98,63 +96,54 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <hr className="my-6 border-dashed border-text-base/30" />
 
         {/* 特徴タグ */}
-        {product.features && (
-          <div className="mt-6">
-            <p className="mb-2 text-sm font-bold text-text-base">この商品の特徴</p>
-
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(product.features)
-                .filter(([, isEnabled]) => isEnabled)
-                .map(([key]) => (
-                  <span
-                    key={key}
-                    className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white"
-                  >
-                    {FEATURE_LABELS[key]}
-                  </span>
-                ))}
-            </div>
+        <div className="mt-6">
+          <p className="mb-2 text-sm font-bold text-text-base">この商品の特徴</p>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(product.features)
+              .filter(([, enabled]) => enabled)
+              .map(([key]) => (
+                <span
+                  key={key}
+                  className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white"
+                >
+                  {FEATURE_LABELS[key]}
+                </span>
+              ))}
           </div>
-        )}
+        </div>
+
         <hr className="my-6 border-dashed border-text-base/30" />
 
         {/* 原材料名 */}
-        {product.ingredientsText && (
-          <div className="mt-6">
-            <p className="mb-2 text-sm font-bold text-text-base">原材料名</p>
-
-            <div className="rounded-lg bg-white p-3">
-              <p className="text-sm leading-relaxed text-text-base whitespace-pre-wrap">
-                {product.ingredientsText}
-              </p>
-            </div>
+        <div className="mt-6">
+          <p className="mb-2 text-sm font-bold text-text-base">原材料名</p>
+          <div className="rounded-lg bg-white p-3">
+            <p className="whitespace-pre-wrap text-sm text-text-base">{product.ingredientsText}</p>
           </div>
-        )}
+        </div>
+
         {/* 栄養成分表示 */}
-        {product.nutritionText && (
-          <div className="mt-6">
-            <p className="mb-2 text-sm font-bold text-text-base">栄養成分表示</p>
-
-            <div className="rounded-lg bg-white p-3">
-              <p className="text-sm leading-relaxed text-text-base whitespace-pre-wrap">
-                {product.nutritionText}
-              </p>
-            </div>
+        <div className="mt-6">
+          <p className="mb-2 text-sm font-bold text-text-base">栄養成分表示</p>
+          <div className="rounded-lg bg-white p-3">
+            <p className="whitespace-pre-wrap text-sm text-text-base">{product.nutritionText}</p>
           </div>
-        )}
+        </div>
+
         {/* 補足情報（AI要約） */}
         {product.aiSummary && (
-          <div className="mt-6 rounded-lg border border-dashed border-text-base/40 bg-white/60 p-3">
-            <p className="mb-1 text-sm font-bold text-text-base">AIによるこの商品の補足情報</p>
+          <>
+            <div className="mt-6 rounded-lg border border-dashed border-text-base/40 bg-white/60 p-3">
+              <p className="mb-1 text-sm font-bold text-text-base">AIによるこの商品の補足情報</p>
+              <p className="text-sm leading-relaxed text-text-base">{product.aiSummary}</p>
+            </div>
 
-            <p className="text-sm leading-relaxed text-text-base">{product.aiSummary}</p>
-          </div>
+            <p className="mt-2 text-xs text-text-base/80">
+              ※ この商品の情報は、AIがパッケージ画像から読み取った情報をもとに、
+              参考としてまとめています。内容は目安としてご確認ください。
+            </p>
+          </>
         )}
-        <p className="mt-2 text-xs text-text-base/80">
-          ※
-          この商品の情報は、AIがパッケージ画像から読み取った情報をもとに、参考としてまとめています。
-          内容は目安としてご確認ください。
-        </p>
       </main>
     </div>
   );

@@ -1,5 +1,11 @@
+"use client";
+
+import { useState } from "react";
+import { useParams } from "next/navigation";
 import Header from "../../components/Header";
-import Link from "next/link";
+import FilterPopup from "../../components/FilterPopup";
+import ProductSearchForm from "../../components/ProductSearchForm";
+import ProductCard from "../../components/ProductCard"; // ← 追加
 
 const categories = [
   { id: 1, name: "加工食品" },
@@ -13,68 +19,45 @@ const categories = [
 
 // mockデータ
 const products = [
-  {
-    id: 101,
-    name: "国産野菜のこくうまシチュー",
-    imageUrl: "/dummy.png",
-  },
-  {
-    id: 102,
-    name: "トマトたっぷりパスタソース",
-    imageUrl: "/dummy.png",
-  },
-  {
-    id: 103,
-    name: "やさしい甘さのコーンスープ",
-    imageUrl: "/dummy.png",
-  },
-  {
-    id: 104,
-    name: "無添加!お豆グラタン",
-    imageUrl: "/dummy.png",
-  },
+  { id: 101, name: "国産野菜のこくうまシチュー", imageUrl: "/dummy.png" },
+  { id: 102, name: "トマトたっぷりパスタソース", imageUrl: "/dummy.png" },
+  { id: 103, name: "やさしい甘さのコーンスープ", imageUrl: "/dummy.png" },
+  { id: 104, name: "無添加!お豆グラタン", imageUrl: "/dummy.png" },
 ];
 
-export default async function CategoryDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = await params;
+export default function CategoryDetailPage() {
+  const params = useParams<{ id: string }>();
+  const categoryId = Number(params.id);
 
-  console.log("params.id:", resolvedParams.id);
+  const category = categories.find((c) => c.id === categoryId);
 
-  const categoryId = Number(resolvedParams.id);
-  console.log("categoryId:", categoryId);
-
-  const category = categories.find((category) => category.id === categoryId);
-  console.log("category:", category);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-bg-base">
-      <Header />
+      <Header onFilterClick={() => setIsFilterOpen(true)} />
+
+      <FilterPopup isOpen={isFilterOpen} onClose={() => setIsFilterOpen(false)} />
+
       <main className="mx-auto max-w-[375px] px-4 py-6">
-        {/* 検索フォーム */}
-        <div className="flex gap-2">
-          <input
-            type="text"
-            placeholder="商品名で検索する🔍"
-            className="flex-1 rounded-md border border-text-base bg-white px-3 py-2 text-sm text-text-base placeholder:text-text-base/50 focus:outline-none focus:ring-2 focus:ring-primary/40"
-          />
-          <button className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white">
-            検索
-          </button>
-        </div>
+        <ProductSearchForm
+          onSearch={(keyword) => {
+            console.log("検索キーワード:", keyword);
+          }}
+        />
+
         <h1 className="mt-4 mb-4 text-lg font-bold text-center text-accent">
           {category ? category.name : "該当するカテゴリがありません"}
         </h1>
-        {/* 商品一覧 */}
+
         <div className="grid grid-cols-2 gap-4">
           {products.map((product) => (
-            <Link
+            <ProductCard
               key={product.id}
-              href={`/products/${product.id}`}
-              className="flex flex-col items-center gap-2 rounded-lg bg-white p-3 active:opacity-80"
-            >
-              <div className="h-24 w-full rounded bg-placeholder" />
-              <p className="text-center text-sm text-text-base">{product.name}</p>
-            </Link>
+              id={product.id}
+              name={product.name}
+              imageUrl={product.imageUrl}
+            />
           ))}
         </div>
       </main>
