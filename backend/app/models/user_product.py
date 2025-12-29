@@ -1,7 +1,7 @@
 import sqlalchemy as sa
 from sqlalchemy import Column, Integer,DateTime, ForeignKey
 from sqlalchemy.sql import func
-from core.database import Base
+from app.core.database import Base
 
 class UserProduct(Base):
     __tablename__ = "user_products"
