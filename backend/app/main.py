@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.api import products_ai
+from app.routers import products_create, products_ai
 
 app = FastAPI()
 
@@ -7,4 +7,6 @@ app = FastAPI()
 def status():
     return {"status": "ok"}
 
+
+app.include_router(products_create.router)
 app.include_router(products_ai.router)

@@ -26,7 +26,7 @@ def analyze_product_ai(
 
 
 # AI判定結果を取得
-@router.get("/{product_id}/tags", response_model=ProductTagsResponse)
+@router.get("/{product_id}/tags")
 def get_product_tags(product_id: int, db: Session = Depends(get_db)):
     tag = db.query(ProductTag)\
         .filter(ProductTag.product_id == product_id)\
