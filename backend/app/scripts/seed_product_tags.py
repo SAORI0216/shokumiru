@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from app.models.product import Product
-from app.models.product import ProductTag
+from app.models.product_tags import ProductTag
 
 def seed_product_tags(db: Session):
     product_tags = {
