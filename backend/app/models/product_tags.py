@@ -2,13 +2,14 @@
 
 from sqlalchemy import Column, Integer, Boolean, ForeignKey
 from app.core.database import Base
+from sqlalchemy.orm import relationship
 
 class ProductTag(Base):
     __tablename__ = "product_tags"
     __table_args__ = {"extend_existing": True}
 
     id = Column(Integer, primary_key=True, index=True)
-    product_id = Column(Integer, ForeignKey("products.id"), nullable=False)
+    product_id = Column(Integer, ForeignKey("products.id"), nullable=False, unique=True)
 
     allergen_egg = Column(Boolean, nullable=False)
     allergen_milk = Column(Boolean, nullable=False)
@@ -31,3 +32,8 @@ class ProductTag(Base):
     avoidance_artificial_sweeteners = Column(Boolean, nullable=False)
     avoidance_synthetic_colorings = Column(Boolean, nullable=False)
     avoidance_preservatives = Column(Boolean, nullable=False)
+
+    product = relationship(
+        "Product",
+        back_populates="tags"
+    )

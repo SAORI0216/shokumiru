@@ -2,6 +2,7 @@ import sqlalchemy as sa
 from sqlalchemy import Column, Integer,DateTime, ForeignKey
 from sqlalchemy.sql import func
 from app.core.database import Base
+from sqlalchemy.orm import relationship
 
 class UserProduct(Base):
     __tablename__ = "user_products"

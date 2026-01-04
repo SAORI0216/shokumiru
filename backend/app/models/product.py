@@ -1,6 +1,8 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text, Boolean
 from sqlalchemy.sql import func
 from app.core.database import Base
+from sqlalchemy.orm import relationship
+
 
 class Product(Base):
     __tablename__ = "products"
@@ -11,46 +13,48 @@ class Product(Base):
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
 
+    image = relationship(
+        "ProductImage",
+        back_populates="product",
+        uselist=False,
+        cascade="all, delete-orphan"
+    )
+    ingredients = relationship(
+        "ProductIngredient",
+        back_populates="product",
+        uselist=False,
+        cascade="all, delete-orphan"
+    )
+    tags = relationship(
+        "ProductTag",
+        back_populates="product",
+        uselist=False,
+        cascade="all, delete-orphan"
+    )
+
 class ProductImage(Base):
     __tablename__ = "product_images"
 
     id = Column(Integer, primary_key=True, index=True)
-    product_id = Column(Integer, ForeignKey("products.id"), nullable=False)
+    product_id = Column(Integer, ForeignKey("products.id"), nullable=False, unique=True)
     front_image_url = Column(Text, nullable=True)
     back_image_url = Column(Text, nullable=True)
+
+    product = relationship(
+        "Product",
+        back_populates="image"
+    )
 
 class ProductIngredient(Base):
     __tablename__ = "product_ingredients"
 
     id = Column(Integer, primary_key=True, index=True)
-    product_id = Column(Integer, ForeignKey("products.id"), nullable=False)
+    product_id = Column(Integer, ForeignKey("products.id"), nullable=False,unique=True)
     ingredients_text = Column(Text, nullable=True)
     nutrition_text = Column(Text, nullable=True)
+    ai_summary = Column(Text, nullable=True)
 
-class ProductTag(Base):
-    __tablename__ = "product_tags"
-
-    id = Column(Integer, primary_key=True, index=True)
-    product_id = Column(Integer, ForeignKey("products.id"), nullable=False)
-
-    allergen_egg = Column(Boolean, nullable=False, server_default="false")
-    allergen_milk = Column(Boolean, nullable=False, server_default="false")
-    allergen_wheat = Column(Boolean, nullable=False, server_default="false")
-    allergen_buckwheat = Column(Boolean, nullable=False, server_default="false")
-    allergen_peanut = Column(Boolean, nullable=False, server_default="false")
-    allergen_walnut = Column(Boolean, nullable=False, server_default="false")
-    allergen_shrimp = Column(Boolean, nullable=False, server_default="false")
-    allergen_crab = Column(Boolean, nullable=False, server_default="false")
-
-    restriction_vegan = Column(Boolean, nullable=False, server_default="false")
-    restriction_glutenfree = Column(Boolean, nullable=False, server_default="false")
-
-    nutrient_low_carb = Column(Boolean, nullable=False, server_default="false")
-    nutrient_low_fat = Column(Boolean, nullable=False, server_default="false")
-    nutrient_high_protein = Column(Boolean, nullable=False, server_default="false")
-    nutrient_low_calorie = Column(Boolean, nullable=False, server_default="false")
-
-    avoidance_sodium_nitrite = Column(Boolean, nullable=False, server_default="true")
-    avoidance_artificial_sweeteners = Column(Boolean, nullable=False, server_default="true")
-    avoidance_synthetic_colorings = Column(Boolean, nullable=False, server_default="true")
-    avoidance_preservatives = Column(Boolean, nullable=False, server_default="true")
+    product = relationship(
+        "Product",
+        back_populates="ingredients"
+    )
