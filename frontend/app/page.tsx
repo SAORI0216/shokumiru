@@ -56,7 +56,7 @@ export default function Home() {
           </Link>
 
           <Link
-            href="#"
+            href="/signup"
             className="
               text-sm font-semibold text-accent
               transition-colors duration-200
