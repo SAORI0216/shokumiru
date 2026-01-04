@@ -1,45 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Header from "../../components/Header";
 import FilterPopup from "../../components/FilterPopup";
 
-const products = [
-  {
-    id: 101,
-    name: "国産野菜のこくうまシチュー",
-    imageUrl: undefined,
-    allergens: ["落花生"],
-    features: {
-      glutenFree: true,
-      vegan: true,
-      lowSugar: true,
-      noPreservatives: true,
-    },
-    ingredientsText:
-      "野菜（じゃがいも（国産）、にんじん、たまねぎ）、小麦粉、植物油脂、砂糖、食塩、香辛料",
-    nutritionText:
-      "栄養成分表示（1袋あたり）\nエネルギー：180kcal\nたんぱく質：5.2g\n脂質：7.8g\n炭水化物：22.4g\n食塩相当量：2.1g",
-    aiSummary:
-      "パッケージの記載から、野菜を中心としたレトルトタイプのシチューと考えられます。温めてそのまま食べる商品です。",
-  },
-];
+export type Allergen = {
+  key: string;
+  label: string;
+};
+export type Product = {
+  id: number;
+  name: string;
+  imageUrl?: string | null;
+  allergens: Allergen[];
+  features: Record<string, boolean>;
+  ingredientsText: string;
+  nutritionText: string;
+  aiSummary?: string | null;
+};
 
 const FEATURE_LABELS: Record<string, string> = {
-  glutenFree: "グルテンフリー",
   vegan: "ヴィーガン",
-  lowSugar: "低糖質",
-  noPreservatives: "保存料不使用",
+  glutenfree: "グルテンフリー",
+  low_carb: "低糖質",
+  low_fat: "低脂質",
+  high_protein: "高たんぱく",
+  low_calorie: "低カロリー",
+  sodium_nitrite: "亜硝酸ナトリウム",
+  artificial_sweeteners: "合成甘味料",
+  synthetic_colorings: "合成着色料",
+  preservatives: "合成保存料",
 };
 
 export default function ProductDetailPage() {
   const params = useParams<{ id: string }>();
   const productId = Number(params.id);
 
-  const product = products.find((p) => p.id === productId);
-
+  const [product, setProduct] = useState<Product | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      const res = await fetch(`http://localhost:8000/products/${productId}`);
+      if (!res.ok) {
+        console.error("Failed to fetch product");
+        return;
+      }
+
+      const data: Product = await res.json();
+      setProduct(data);
+    };
+    fetchProduct();
+  }, [productId]);
 
   // ガード
   if (!product) {
@@ -48,12 +61,12 @@ export default function ProductDetailPage() {
         <Header onFilterClick={() => setIsFilterOpen(true)} />
         <FilterPopup isOpen={isFilterOpen} onClose={() => setIsFilterOpen(false)} />
         <main className="mx-auto max-w-[375px] px-4 py-6">
-          <p className="text-sm text-text-base">商品が見つかりません</p>
+          <p className="text-sm text-text-base">読み込み中...</p>
         </main>
       </div>
     );
   }
-
+  console.log("allergens:", product.allergens);
   return (
     <div className="min-h-screen bg-bg-base">
       <Header onFilterClick={() => setIsFilterOpen(true)} />
@@ -79,9 +92,13 @@ export default function ProductDetailPage() {
             <p className="mb-2 text-sm font-bold text-red-600">⚠ この商品に含まれるアレルゲン</p>
             <div className="flex gap-3">
               {product.allergens.map((allergen) => (
-                <div key={allergen} className="flex flex-col items-center gap-1">
-                  <div className="h-10 w-10 rounded bg-placeholder" />
-                  <span className="text-xs text-text-base">{allergen}</span>
+                <div key={allergen.key} className="flex flex-col items-center gap-1">
+                  <img
+                    src={`/allergy/${allergen.key}.png`}
+                    alt={allergen.label}
+                    className="h-10 w-10 object-contain"
+                  />
+                  <span className="text-xs text-text-base">{allergen.label}</span>
                 </div>
               ))}
             </div>
@@ -106,7 +123,7 @@ export default function ProductDetailPage() {
                   key={key}
                   className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white"
                 >
-                  {FEATURE_LABELS[key]}
+                  {FEATURE_LABELS[key] ?? key}
                 </span>
               ))}
           </div>

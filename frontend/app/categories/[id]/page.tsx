@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Header from "../../components/Header";
 import FilterPopup from "../../components/FilterPopup";
@@ -16,15 +16,11 @@ const categories = [
   { id: 6, name: "冷凍食品" },
   { id: 7, name: "その他" },
 ];
-
-// mockデータ
-const products = [
-  { id: 101, name: "国産野菜のこくうまシチュー", imageUrl: "/dummy.png" },
-  { id: 102, name: "トマトたっぷりパスタソース", imageUrl: "/dummy.png" },
-  { id: 103, name: "やさしい甘さのコーンスープ", imageUrl: "/dummy.png" },
-  { id: 104, name: "無添加!お豆グラタン", imageUrl: "/dummy.png" },
-];
-
+type Product = {
+  id: number;
+  product_name: string;
+  front_image_url: string | null;
+};
 export default function CategoryDetailPage() {
   const params = useParams<{ id: string }>();
   const categoryId = Number(params.id);
@@ -32,6 +28,28 @@ export default function CategoryDetailPage() {
   const category = categories.find((c) => c.id === categoryId);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/categories/${categoryId}`);
+
+        if (!res.ok) {
+          throw new Error("APIエラーです");
+        }
+
+        const data = await res.json();
+        setProducts(data.products);
+      } catch (error) {
+        console.error("商品データの取得に失敗しました", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, [categoryId]);
 
   return (
     <div className="min-h-screen bg-bg-base">
@@ -50,16 +68,20 @@ export default function CategoryDetailPage() {
           {category ? category.name : "該当するカテゴリがありません"}
         </h1>
 
-        <div className="grid grid-cols-2 gap-4">
-          {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              id={product.id}
-              name={product.name}
-              imageUrl={product.imageUrl}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <p className="text-center">読み込み中...</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-4">
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                id={product.id}
+                name={product.product_name}
+                imageUrl={product.front_image_url ?? "/dummy.png"}
+              />
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );

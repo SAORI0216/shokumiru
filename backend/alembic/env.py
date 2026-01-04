@@ -26,12 +26,13 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # SQLAlchemy Base&models
-from core.database import Base
-from models.user import User
-from models.product import Product, ProductImage, ProductIngredient, ProductTag
-from models.category import Category
-from models.filter import UserFilter
-from models.user_product import UserProduct
+from app.core.database import Base
+from app.models.user import User
+from app.models.product import Product, ProductImage, ProductIngredient
+from app.models.product_tags import ProductTag
+from app.models.category import Category
+from app.models.filter import UserFilter
+from app.models.user_product import UserProduct
 
 
 # add your model's MetaData object here
