@@ -60,11 +60,6 @@ def analyze_and_save_product_tags(
         avoidance_preservatives=result["avoidance_preservatives"],
     )
 
-    # 4. 保存
-    print("DB COMMIT")
-    db.add(tag)
-    db.commit()
-    db.refresh(tag)
 
-    print("END analyze_and_save_product_tags")
+    db.add(tag)
     return tag

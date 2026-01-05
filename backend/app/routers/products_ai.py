@@ -1,3 +1,4 @@
+#再解析・管理用に残しているファイル（フロントから使っていない）
 from app.schemas.ai import AnalyzeRequest
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -26,7 +27,7 @@ def analyze_product_ai(
 
 
 # AI判定結果を取得
-@router.get("/{product_id}/tags", response_model=ProductTagsResponse)
+@router.get("/{product_id}/tags")
 def get_product_tags(product_id: int, db: Session = Depends(get_db)):
     tag = db.query(ProductTag)\
         .filter(ProductTag.product_id == product_id)\
