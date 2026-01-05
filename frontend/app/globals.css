@@ -27,3 +27,15 @@
      =============================== */
   --color-placeholder: #d9d9d9; /* 画像・アイコン仮置き用 【薄いグレー】*/
 }
+
+/* ページ遷移時のフェードイン（急な切り替え防止） */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
