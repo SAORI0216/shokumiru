@@ -131,7 +131,7 @@ export default function Home() {
             <p className="text-xs text-gray-500 mt-2 text-center">はじめての方はこちら</p>
 
             <Link
-              href="#"
+              href="/signup"
               className="
               text-base
               font-semibold
