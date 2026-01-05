@@ -1,4 +1,3 @@
-# app/services/product_analysis_service.py
 from app.ai.analyzer import analyze_ingredients
 from app.db.session import db
 from app.db.models import ProductAnalysis
