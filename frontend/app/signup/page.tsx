@@ -1,13 +1,42 @@
 "use client";
-
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../lib/firebase";
 import Button from "../components/Button";
+import { useUser } from "../features/auth/useUser";
 
-export default function LoginPage() {
+export default function SignupPage() {
   const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const { user, loading } = useUser();
+  
+  //⭐ログイン済み制御
+  useEffect(() => {
+    if(!loading && user) {
+      router.push("/categories");
+    }
+  }, [user, loading, router]);
 
-  const handleSignup = () => {
-    router.push("/categories");
+  if(loading){
+    return <p>Loading...</p>;
+  }
+
+  const handleSignup = async () => {
+    try{
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      console.log("signup success:", userCredential.user);
+      router.push("/categories");
+    } catch(err:any) {
+      console.error(err);
+      setError("新規登録に失敗しました");
+    }
   };
 
   return (
@@ -19,12 +48,16 @@ export default function LoginPage() {
           <div className="flex flex-col gap-4">
             <input
               type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="メールアドレス"
               className="w-full rounded-md border border-text-base/40 px-3 py-2 text-sm"
             />
 
             <input
               type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               placeholder="パスワード"
               className="w-full rounded-md border border-text-base/40 px-3 py-2 text-sm"
             />
@@ -32,6 +65,7 @@ export default function LoginPage() {
             <Button onClick={handleSignup} className="mt-4">
               新規登録
             </Button>
+            {error && <p>{error}</p>}
           </div>
         </div>
       </main>
