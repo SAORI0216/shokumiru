@@ -1,8 +1,10 @@
 from fastapi import FastAPI
+from app.routers import products_create, products_ai, products_ingredients
 from fastapi.middleware.cors import CORSMiddleware
-from app.api import products_ai
+from app.routers import products_ai
 from app.routers import category
 from app.routers import products
+from app.routers import ocr
 
 app = FastAPI()
 
@@ -18,8 +20,10 @@ app.add_middleware(
 def status():
     return {"status": "ok"}
 
+
+app.include_router(products_create.router)
 app.include_router(products_ai.router)
-
 app.include_router(category.router)
-
 app.include_router(products.router)
+app.include_router(ocr.router)
+app.include_router(products_ingredients.router)
