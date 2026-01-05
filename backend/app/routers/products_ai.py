@@ -1,3 +1,4 @@
+#再解析・管理用に残しているファイル（フロントから使っていない）
 from app.schemas.ai import AnalyzeRequest
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session

@@ -15,7 +15,9 @@ export default function MyProductsPage() {
   const { visible, message, showToast } = useToast();
 
   useEffect(() => {
-    if (searchParams.get("registered") === "1") {
+    const newProductId = searchParams.get("new");
+
+    if (newProductId) {
       showToast("登録しました！");
       router.replace("/my-products");
     }
