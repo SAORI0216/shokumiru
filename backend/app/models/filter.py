@@ -27,3 +27,6 @@ class UserFilter(Base):
     artificial_sweeteners = Column(Boolean, nullable=False, server_default="true")
     synthetic_colorings = Column(Boolean, nullable=False, server_default="true")
     preservatives = Column(Boolean, nullable=False, server_default="true")
+
+     # User とのリレーション（既存 users モデル前提）
+    user = relationship("User", back_populates="filters")
