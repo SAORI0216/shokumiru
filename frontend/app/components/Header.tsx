@@ -141,6 +141,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Button from "./Button";
+import { logout } from "@/app/features/auth/logout";
 
 type HeaderProps = {
   onFilterClick?: () => void;
@@ -153,6 +154,16 @@ export default function Header({ onFilterClick }: HeaderProps) {
   const handleNavigate = (path: string) => {
     setMenuOpen(false);
     router.push(path);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      setMenuOpen(false);
+      router.push("/login");
+    } catch (error) {
+      console.error("ログアウト失敗:", error);
+    }
   };
 
   return (
@@ -281,16 +292,14 @@ export default function Header({ onFilterClick }: HeaderProps) {
           </Button>
 
           <Button
-            className="bg-white border-2 border-primary text-primary px-4 py-2 text-sm"
-            onClick={() => handleNavigate("/filters")}
+            className="h-14 bg-white border-2 border-primary text-primary px-4 py-2 text-sm"
+            onClick={handleLogout}
           >
-            フィルタを
-            <br />
-            管理
+            ログアウト
           </Button>
 
           <Button
-            className="bg-white border-2 border-accent text-accent px-4 py-2 text-sm"
+            className="h-14 bg-white border-2 border-accent text-accent px-4 py-2 text-sm"
             onClick={() => handleNavigate("/categories")}
           >
             TOPに戻る
