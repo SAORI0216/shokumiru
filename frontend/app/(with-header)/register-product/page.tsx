@@ -39,9 +39,7 @@ export default function RegisterProductPage() {
   }
 
   // ===== 表面 =====
-  async function handleFrontImageSelect(
-    e: React.ChangeEvent<HTMLInputElement>
-  ) {
+  async function handleFrontImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -50,20 +48,14 @@ export default function RegisterProductPage() {
     try {
       setOcrLoading(true);
 
-      const url = await uploadImage(
-        file,
-        `products/front/${crypto.randomUUID()}`
-      );
+      const url = await uploadImage(file, `products/front/${crypto.randomUUID()}`);
       setFrontImageUrl(url);
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr/product-name`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image_url: url }),
-        }
-      );
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr/product-name`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image_url: url }),
+      });
 
       if (!res.ok) throw new Error();
       const data = await res.json();
@@ -76,9 +68,7 @@ export default function RegisterProductPage() {
   }
 
   // ===== 裏面 =====
-  async function handleBackImageSelect(
-    e: React.ChangeEvent<HTMLInputElement>
-  ) {
+  async function handleBackImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -87,20 +77,14 @@ export default function RegisterProductPage() {
     try {
       setOcrLoading(true);
 
-      const url = await uploadImage(
-        file,
-        `products/back/${crypto.randomUUID()}`
-      );
+      const url = await uploadImage(file, `products/back/${crypto.randomUUID()}`);
       setBackImageUrl(url);
 
-      const ocrRes = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr/ingredients`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image_url: url }),
-        }
-      );
+      const ocrRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr/ingredients`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image_url: url }),
+      });
 
       if (!ocrRes.ok) throw new Error();
       const ocrData = await ocrRes.json();
@@ -131,23 +115,20 @@ export default function RegisterProductPage() {
     try {
       setSubmitLoading(true);
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/products`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: productName,
-            category_id: categoryId,
-            images: {
-              front: frontImageUrl,
-              back: backImageUrl,
-            },
-            ingredients_text: ingredients,
-            ai_analysis: {},
-          }),
-        }
-      );
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/products`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: productName,
+          category_id: categoryId,
+          images: {
+            front: frontImageUrl,
+            back: backImageUrl,
+          },
+          ingredients_text: ingredients,
+          ai_analysis: {},
+        }),
+      });
 
       if (!res.ok) throw new Error();
       const { product_id } = await res.json();
