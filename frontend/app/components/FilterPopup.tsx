@@ -191,7 +191,7 @@ import Button from "@/app/components/Button";
 import Toast from "./Toast";
 import { useToast } from "../hooks/useToast";
 import { FiltersState } from "@/app/lib/types/filter";
-import { convertFilterToBackend } from "@/app/features/filter/useFilter";
+import { saveUserFilter } from "@/app/features/filter/filterApi";
 
 type FilterPopupProps = {
   isOpen: boolean;
@@ -238,19 +238,7 @@ export default function FilterPopup({
 
   const handleUpdate = async () => {
     try {
-      const payload = convertFilterToBackend(current.filter);
-
-      await fetch("/api/user-filters", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          filter_name: current.name,
-          filters: payload,
-        }),
-      });
-
+      await saveUserFilter(current.name, current.filter);
       showToast("更新しました！");
     } catch (error) {
       console.error(error);

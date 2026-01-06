@@ -5,6 +5,7 @@ from app.routers import products_ai
 from app.routers import category
 from app.routers import products
 from app.routers import ocr
+from app.routers import filter
 
 app = FastAPI()
 
@@ -27,3 +28,4 @@ app.include_router(category.router)
 app.include_router(products.router)
 app.include_router(ocr.router)
 app.include_router(products_ingredients.router)
+app.include_router(filter.router)
