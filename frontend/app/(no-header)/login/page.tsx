@@ -7,7 +7,6 @@ import { auth } from "@/app/lib/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useUser } from "@/app/features/auth/useUser";
 
-
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -17,42 +16,37 @@ export default function LoginPage() {
 
   //⭐ログイン済み制御
   useEffect(() => {
-    if(!loading && user) {
+    if (!loading && user) {
       router.push("/categories");
     }
   }, [user, loading, router]);
 
-  if(loading){
+  if (loading) {
     return <p>Loading...</p>;
   }
-  
 
-  const handleLogin = async() => {
+  const handleLogin = async () => {
     try {
-      const userCredential = await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
       console.log("login success:", userCredential.user);
       router.push("/categories");
-    } catch(err: any){
+    } catch (err: any) {
       console.error(err);
       setError("ログインに失敗しました");
     }
   };
 
-   return (
-     <div className="min-h-screen bg-bg-base flex items-center justify-center">
-       <main className="px-4 py-6 text-center">
+  return (
+    <div className="min-h-screen bg-bg-base flex items-center justify-center">
+      <main className="px-4 py-6 text-center">
         <div className="bg-white rounded-lg p-6 shadow-md w-[345px] mx-auto animate-fade-in">
-           <h1 className="text-xl font-semibold text-text-base mb-6">ログイン</h1>
+          <h1 className="text-xl font-semibold text-text-base mb-6">ログイン</h1>
 
-           <div className="flex flex-col gap-4">
-             <input
-               type="email"
-                 value={email}
-                 onChange={(e) => setEmail(e.target.value)}
+          <div className="flex flex-col gap-4">
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="メールアドレス"
               className="
                  w-full
@@ -67,13 +61,13 @@ export default function LoginPage() {
                  focus:ring-0
                  focus:border-text-base/40
               "
-             />
-             <input
-               type="password"
-                 value={password}
-                 onChange={(e) => setPassword(e.target.value)}
-               placeholder="パスワード"
-               className="
+            />
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="パスワード"
+              className="
                  w-full
                  rounded-md
                  border
@@ -86,10 +80,10 @@ export default function LoginPage() {
                  focus:ring-0
                  focus:border-text-base/40
                "
-             />
-             <Button
-               onClick={handleLogin}
-               className="
+            />
+            <Button
+              onClick={handleLogin}
+              className="
                  mt-4
                  w-full
                  bg-accent
@@ -98,13 +92,13 @@ export default function LoginPage() {
                  py-3
                  rounded-xl
                "
-             >
-               ログイン
-             </Button>
-              {error && <p>{error}</p>}
-           </div>
-         </div>
-       </main>
-     </div>
-   );
- }
+            >
+              ログイン
+            </Button>
+            {error && <p>{error}</p>}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
