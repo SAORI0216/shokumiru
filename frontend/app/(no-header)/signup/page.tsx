@@ -12,28 +12,24 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const { user, loading } = useUser();
-  
+
   //⭐ログイン済み制御
   useEffect(() => {
-    if(!loading && user) {
+    if (!loading && user) {
       router.push("/categories");
     }
   }, [user, loading, router]);
 
-  if(loading){
+  if (loading) {
     return <p>Loading...</p>;
   }
 
   const handleSignup = async () => {
-    try{
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       console.log("signup success:", userCredential.user);
       router.push("/categories");
-    } catch(err:any) {
+    } catch (err: any) {
       console.error(err);
       setError("新規登録に失敗しました");
     }
@@ -47,8 +43,8 @@ export default function SignupPage() {
           <div className="flex flex-col gap-4">
             <input
               type="email"
-                 value={email}
-                 onChange={(e) => setEmail(e.target.value)}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="メールアドレス"
               className="
                 w-full
@@ -66,8 +62,8 @@ export default function SignupPage() {
             />
             <input
               type="password"
-                 value={password}
-                 onChange={(e) => setPassword(e.target.value)}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               placeholder="パスワード"
               className="
                 w-full
@@ -83,7 +79,7 @@ export default function SignupPage() {
                 focus:border-text-base/40
               "
             />
-             <Button
+            <Button
               onClick={handleSignup}
               className="
                 mt-4
@@ -97,10 +93,10 @@ export default function SignupPage() {
             >
               新規登録
             </Button>
-                {error && <p>{error}</p>}
-           </div>
-         </div>
-       </main>
-     </div>
+            {error && <p>{error}</p>}
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }

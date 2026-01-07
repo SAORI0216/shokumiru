@@ -1,10 +1,11 @@
 from fastapi import FastAPI
 from app.routers import products_create, products_ai, products_ingredients
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import products_ai
 from app.routers import category
 from app.routers import products
 from app.routers import ocr
+from app.core.firebase import initialize_firebase
+from app.routers import auth_test
 
 app = FastAPI()
 
@@ -20,6 +21,9 @@ app.add_middleware(
 def status():
     return {"status": "ok"}
 
+@app.on_event("startup")
+def startup_event():
+    initialize_firebase()
 
 app.include_router(products_create.router)
 app.include_router(products_ai.router)
@@ -27,3 +31,4 @@ app.include_router(category.router)
 app.include_router(products.router)
 app.include_router(ocr.router)
 app.include_router(products_ingredients.router)
+app.include_router(auth_test.router)
