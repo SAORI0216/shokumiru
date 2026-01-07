@@ -22,3 +22,4 @@ def get_products_by_category(db: Session, category_id: int):
         "category_id": category_id,
         "products": result
     }
+

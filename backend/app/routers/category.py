@@ -15,3 +15,4 @@ def get_category_products(
     db: Session = Depends(get_db)
 ):
     return get_products_by_category(db, category_id)
+

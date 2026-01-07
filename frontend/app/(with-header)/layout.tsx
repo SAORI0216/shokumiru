@@ -4,42 +4,48 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Header from "@/app/components/Header";
 import FilterPopup from "@/app/components/FilterPopup";
-import { FiltersState } from "@/app/lib/types/filter";
 import AuthGuard from "@/app/components/AuthGuard";
+import { fetchUserFilters } from "@/app/features/filter/filterApi";
 
-const emptyFilter = {
-  allergies: [],
-  restrictionSelected: [],
-  nutritionSelected: [],
-  uncheckedAdditives: [],
+type ApiFilter = {
+  id: number;
+  filter_name: string;
+  filters: { [key: string]: boolean };
 };
 
 export default function WithHeaderLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [activeTarget, setActiveTarget] = useState<"self" | "family">("self");
+  const [userFilters, setUserFilters] = useState<ApiFilter[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const [filters, setFilters] = useState<FiltersState>({
-    self: { name: "ユーザー1", filter: emptyFilter },
-    family: { name: "ユーザー2", filter: emptyFilter },
-  });
+  // 🔹 ここで選択中のフィルタIDを管理
+  const [selectedFilterId, setSelectedFilterId] = useState<number | null>(null);
 
-  /* localStorage 復元 */
   useEffect(() => {
-    const saved = localStorage.getItem("myFilters");
-    if (saved) {
-      setFilters(JSON.parse(saved));
-    }
+    const loadFilters = async () => {
+      try {
+        const data = await fetchUserFilters();
+        setUserFilters(data.filters);
+      } catch (error) {
+        console.error("❌ フィルタ取得に失敗しました", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadFilters();
   }, []);
 
-  const saveFilters = () => {
-    localStorage.setItem("myFilters", JSON.stringify(filters));
-  };
+  // 選択中のフィルタ名を取得
+  const selectedFilter = userFilters.find((f) => f.id === selectedFilterId);
 
   return (
     <AuthGuard>
-      <Header onFilterClick={() => setIsFilterOpen(true)} />
+      {/* ヘッダーに props で選択中のフィルタ名を渡す */}
+      <Header
+        onFilterClick={() => setIsFilterOpen(true)}
+        selectedFilterName={userFilters.find((f) => f.id === selectedFilterId)?.filter_name}
+      />
 
       <div key={pathname} className="animate-fade-in">
         {children}
@@ -48,11 +54,9 @@ export default function WithHeaderLayout({ children }: { children: React.ReactNo
       <FilterPopup
         isOpen={isFilterOpen}
         onClose={() => setIsFilterOpen(false)}
-        activeTarget={activeTarget}
-        setActiveTarget={setActiveTarget}
-        filters={filters}
-        setFilters={setFilters}
-        onSave={saveFilters}
+        userFilters={userFilters}
+        selectedFilterId={selectedFilterId}
+        setSelectedFilterId={setSelectedFilterId} // 🔹 選択を更新できるように
       />
     </AuthGuard>
   );

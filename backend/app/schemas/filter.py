@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from typing import Dict, List, Optional
 
 class FilterFlags(BaseModel):
     egg: bool
@@ -25,5 +26,19 @@ class FilterFlags(BaseModel):
 
 
 class FilterCreate(BaseModel):
+    id: Optional[int] = None   # ← ★追加
     filter_name: str
     filters: FilterFlags
+
+
+class UserFilterResponse(BaseModel):
+    id: int
+    filter_name: str
+    filters: Dict[str, bool]
+
+    class Config:
+        orm_mode = True
+
+
+class UserFilterListResponse(BaseModel):
+    filters: List[UserFilterResponse]
