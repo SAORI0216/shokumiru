@@ -14,15 +14,15 @@ export default function SignupPage() {
   const { user, loading } = useUser();
 
   //⭐ログイン済み制御
-  useEffect(() => {
-    if (!loading && user) {
-      router.push("/categories");
-    }
-  }, [user, loading, router]);
+  // useEffect(() => {
+  //   if (!loading && user) {
+  //     router.push("/categories");
+  //   }
+  // }, [user, loading, router]);
 
-  if (loading) {
-    return <p>Loading...</p>;
-  }
+  // if (loading) {
+  //   return <p>Loading...</p>;
+  // }
 
   const handleSignup = async () => {
     try {
