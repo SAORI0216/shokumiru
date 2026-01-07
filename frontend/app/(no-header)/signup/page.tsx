@@ -25,13 +25,30 @@ export default function SignupPage() {
   // }
 
   const handleSignup = async () => {
-    try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    if(password.length < 6){
+      setError("パスワードは6文字以上で設定してください");
+      return;
+    }
+    try{
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
       console.log("signup success:", userCredential.user);
       router.push("/categories");
     } catch (err: any) {
       console.error(err);
-      setError("新規登録に失敗しました");
+
+      if(err.code === "auth/email-already-in-use"){
+        setError("このメールアドレスはすでに登録されています");
+      } else if(err.code === "auth/invalid-email") {
+        setError("メールアドレスの形式が正しくありません");
+      } else if(err.code === "auth/weak-password") {
+        setError("パスワードは6文字以上で設定してください");
+      } else {
+        setError("新規登録に失敗しました");
+      }
     }
   };
 
@@ -62,9 +79,9 @@ export default function SignupPage() {
             />
             <input
               type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="パスワード"
+                 value={password}
+                 onChange={(e) => setPassword(e.target.value)}
+              placeholder="パスワード（６文字以上）"
               className="
                 w-full
                 rounded-md
@@ -79,7 +96,10 @@ export default function SignupPage() {
                 focus:border-text-base/40
               "
             />
-            <Button
+            <p className="text-xs text-gray-500 text-left">
+              ※パスワードは6文字以上で設定してください
+            </p>
+             <Button
               onClick={handleSignup}
               className="
                 mt-4
@@ -93,10 +113,10 @@ export default function SignupPage() {
             >
               新規登録
             </Button>
-            {error && <p>{error}</p>}
-          </div>
-        </div>
-      </main>
-    </div>
+                {error && <p className="text-red-500 text-sm">{error}</p>}
+           </div>
+         </div>
+       </main>
+     </div>
   );
 }

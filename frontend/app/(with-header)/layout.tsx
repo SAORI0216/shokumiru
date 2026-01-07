@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Header from "@/app/components/Header";
 import FilterPopup from "@/app/components/FilterPopup";
 import { FiltersState } from "@/app/lib/types/filter";
+import AuthGuard from "@/app/components/AuthGuard";
 
 const emptyFilter = {
   allergies: [],
@@ -37,7 +38,7 @@ export default function WithHeaderLayout({ children }: { children: React.ReactNo
   };
 
   return (
-    <>
+    <AuthGuard>
       <Header onFilterClick={() => setIsFilterOpen(true)} />
 
       <div key={pathname} className="animate-fade-in">
@@ -53,6 +54,6 @@ export default function WithHeaderLayout({ children }: { children: React.ReactNo
         setFilters={setFilters}
         onSave={saveFilters}
       />
-    </>
+    </AuthGuard>
   );
 }
