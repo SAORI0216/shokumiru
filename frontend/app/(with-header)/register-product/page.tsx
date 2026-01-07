@@ -80,46 +80,43 @@ export default function RegisterProductPage() {
       const url = await uploadImage(file, `products/back/${crypto.randomUUID()}`);
       setBackImageUrl(url);
 
-      const ocrRes = await fetch(
-      `${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr/ingredients`,
-      {
+      const ocrRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr/ingredients`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image_url: url }),
+      });
+
+      if (!ocrRes.ok) throw new Error();
+      const ocrData = await ocrRes.json();
+      setIngredients(ocrData.ingredients_text);
+
+      // カテゴリ分類
+      const nameForClassify = productName?.trim() || "不明";
+      const categoryRes = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/category/classify`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            product_name: nameForClassify,
+          }),
+        }
+      );
+
+      if (!categoryRes.ok) {
+        setCategoryId(7);
+      } else {
+        const categoryData = await categoryRes.json();
+        setCategoryId(categoryData.category_id ?? 7);
       }
-    );
-
-    if (!ocrRes.ok) throw new Error();
-    const ocrData = await ocrRes.json();
-    setIngredients(ocrData.ingredients_text);
-
-    // カテゴリ分類
-    const nameForClassify = productName?.trim() || "不明";
-    const categoryRes = await fetch(
-      `${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/category/classify`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          product_name: nameForClassify
-        }),
-      }
-    );
-
-    if (!categoryRes.ok) {
-  setCategoryId(7);
-} else {
-  const categoryData = await categoryRes.json();
-  setCategoryId(categoryData.category_id ?? 7);
-}
-  } catch (e) {
-    console.error("OCR flow error:", e);
-    showToast("裏面画像の解析に失敗しました");
-    setCategoryId(7); // 保険
-  } finally {
-    setOcrLoading(false);
+    } catch (e) {
+      console.error("OCR flow error:", e);
+      showToast("裏面画像の解析に失敗しました");
+      setCategoryId(7); // 保険
+    } finally {
+      setOcrLoading(false);
+    }
   }
-}
 
   // ===== 登録 =====
   async function handleSubmit() {
