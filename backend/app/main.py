@@ -1,7 +1,6 @@
 from fastapi import FastAPI
-from app.routers import products_create, products_ai, products_ingredients
+from app.routers import products_create, products_ai
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import products_ai
 from app.routers import category
 from app.routers import products
 from app.routers import ocr
@@ -27,5 +26,4 @@ app.include_router(products_ai.router)
 app.include_router(category.router)
 app.include_router(products.router)
 app.include_router(ocr.router)
-app.include_router(products_ingredients.router)
 app.include_router(ai.router)

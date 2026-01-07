@@ -12,7 +12,7 @@ class ProductDetailResponse(BaseModel):
     allergens: list[Allergen]
     features: Dict[str, bool]
     ingredientsText: str
-    nutritionText: str
+    nutritionText: str | None = None
     aiSummary: str | None
 
     class Config:

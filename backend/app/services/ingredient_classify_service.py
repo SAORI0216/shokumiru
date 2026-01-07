@@ -1,4 +1,4 @@
-from schemas.ingredient_analysis import IngredientClassifyResponse
+from app.schemas.ingredient_analysis import IngredientClassifyResponse
 
 
 async def classify_ingredients(
