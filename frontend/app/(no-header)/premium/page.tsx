@@ -26,11 +26,13 @@
 
 import { useRouter } from "next/navigation";
 import Button from "@/app/components/Button";
+import AuthGuard from "@/app/components/AuthGuard";
 
 export default function PremiumPage() {
   const router = useRouter();
 
   return (
+    <AuthGuard>
     <div
       className="
         relative
@@ -107,5 +109,6 @@ export default function PremiumPage() {
         </main>
       </div>
     </div>
+    </AuthGuard>
   );
 }
