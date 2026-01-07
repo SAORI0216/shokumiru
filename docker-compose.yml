@@ -10,9 +10,10 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
+    env_file:
+    - frontend/.env.local
     environment:
       NEXT_PUBLIC_BACKEND_URL: http://localhost:8000
-      NEXT_PUBLIC_FIREBASE_API_KEY: ${FIREBASE_API_KEY}
     depends_on:
       - backend
 
@@ -38,6 +39,7 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app
+      - ./backend/serviceAccountKey.json:/app/serviceAccountKey.json 
     env_file:
       - backend/.env
     environment:
@@ -45,7 +47,6 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
-      FIREBASE_CREDENTIALS: /app/firebase.json
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
     depends_on:
       - db

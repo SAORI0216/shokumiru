@@ -14,7 +14,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const { user, loading } = useUser();
 
-  //⭐ログイン済み制御
+  // ⭐ログイン済み制御
   useEffect(() => {
     if (!loading && user) {
       router.push("/categories");
@@ -28,6 +28,8 @@ export default function LoginPage() {
   const handleLogin = async () => {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const idToken = await userCredential.user.getIdToken();
+      console.log("Firebase ID Token:", idToken);
       console.log("login success:", userCredential.user);
       router.push("/categories");
     } catch (err: any) {

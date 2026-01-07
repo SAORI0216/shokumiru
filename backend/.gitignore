@@ -21,3 +21,6 @@ redis-data/
 
 # OS
 .DS_Store
+
+# Firebase service account
+serviceAccountKey.json
