@@ -12,17 +12,17 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const { user, loading } = useUser();
-  
-  //⭐ログイン済み制御
-  useEffect(() => {
-    if(!loading && user) {
-      router.push("/categories");
-    }
-  }, [user, loading, router]);
 
-  if(loading){
-    return <p>Loading...</p>;
-  }
+  //⭐ログイン済み制御
+  // useEffect(() => {
+  //   if (!loading && user) {
+  //     router.push("/categories");
+  //   }
+  // }, [user, loading, router]);
+
+  // if (loading) {
+  //   return <p>Loading...</p>;
+  // }
 
   const handleSignup = async () => {
     if(password.length < 6){
@@ -37,7 +37,7 @@ export default function SignupPage() {
       );
       console.log("signup success:", userCredential.user);
       router.push("/categories");
-    } catch(err:any) {
+    } catch (err: any) {
       console.error(err);
 
       if(err.code === "auth/email-already-in-use"){
@@ -60,8 +60,8 @@ export default function SignupPage() {
           <div className="flex flex-col gap-4">
             <input
               type="email"
-                 value={email}
-                 onChange={(e) => setEmail(e.target.value)}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="メールアドレス"
               className="
                 w-full
