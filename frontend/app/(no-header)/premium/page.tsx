@@ -33,82 +33,82 @@ export default function PremiumPage() {
 
   return (
     <AuthGuard>
-    <div
-      className="
+      <div
+        className="
         relative
         min-h-screen
         bg-cover
         bg-center
         bg-no-repeat
       "
-      style={{
-        backgroundImage: "url('/images/bg-premium.jpg')",
-      }}
-    >
-      {/* ===== 背景を薄くするオーバーレイ ===== */}
-      <div className="absolute inset-0 bg-white/10" />
+        style={{
+          backgroundImage: "url('/images/bg-premium.jpg')",
+        }}
+      >
+        {/* ===== 背景を薄くするオーバーレイ ===== */}
+        <div className="absolute inset-0 bg-white/10" />
 
-      {/* ===== 画面の中身 ===== */}
-      <div className="relative z-10">
-        {/* ===== タイトルエリア ===== */}
-        <div className="w-full bg-white shadow-sm">
-          <div className="relative mx-auto flex max-w-[375px] items-center px-4 py-5">
-            {/* 戻るボタン */}
-            <button
-              onClick={() => router.back()}
-              className="absolute left-6 text-xl font-bold text-text-base"
-            >
-              &lt;
-            </button>
+        {/* ===== 画面の中身 ===== */}
+        <div className="relative z-10">
+          {/* ===== タイトルエリア ===== */}
+          <div className="w-full bg-white shadow-sm">
+            <div className="relative mx-auto flex max-w-[375px] items-center px-4 py-5">
+              {/* 戻るボタン */}
+              <button
+                onClick={() => router.back()}
+                className="absolute left-6 text-xl font-bold text-text-base"
+              >
+                &lt;
+              </button>
 
-            <h1 className="mx-auto text-lg font-bold text-text-base">プレミアム会員登録</h1>
-          </div>
-        </div>
-
-        {/* ===== メインコンテンツ ===== */}
-        <main className="px-4">
-          <div className="mx-auto mt-6 rounded-xl bg-white/95 px-6 py-8 shadow-md animate-fade-in">
-            <p className="text-sm font-bold text-text-base">
-              プレミアム会員になるとさらに細かいフィルタの設定が可能になります！
-            </p>
-
-            <div className="mt-4 text-sm text-text-base leading-relaxed">
-              <p>・特定品目以外のアレルギー項目</p>
-              <p>・制限メニューを増やす</p>
-              <p>・避けたい添加物を増やす</p>
-              <p>・今後追加される新機能への先行アクセス</p>
+              <h1 className="mx-auto text-lg font-bold text-text-base">プレミアム会員登録</h1>
             </div>
+          </div>
 
-            <p className="mt-4 text-sm text-text-base">
-              もっと希望にアジャストしたフィルタを設定して、 食品のリサーチをしたい方へ！
-            </p>
+          {/* ===== メインコンテンツ ===== */}
+          <main className="px-4">
+            <div className="mx-auto mt-6 rounded-xl bg-white/95 px-6 py-8 shadow-md animate-fade-in">
+              <p className="text-sm font-bold text-text-base">
+                プレミアム会員になるとさらに細かいフィルタの設定が可能になります！
+              </p>
 
-            <p className="mt-6 text-lg font-bold text-text-base">月額：￥550（税込）</p>
+              <div className="mt-4 text-sm text-text-base leading-relaxed">
+                <p>・特定品目以外のアレルギー項目</p>
+                <p>・制限メニューを増やす</p>
+                <p>・避けたい添加物を増やす</p>
+                <p>・今後追加される新機能への先行アクセス</p>
+              </div>
 
-            {/* 決済ボタン */}
-            <div className="mt-6">
-              <Button
-                className="
+              <p className="mt-4 text-sm text-text-base">
+                もっと希望にアジャストしたフィルタを設定して、 食品のリサーチをしたい方へ！
+              </p>
+
+              <p className="mt-6 text-lg font-bold text-text-base">月額：￥550（税込）</p>
+
+              {/* 決済ボタン */}
+              <div className="mt-6">
+                <Button
+                  className="
                   w-full
                   px-6 py-3
                   rounded-xl
                   bg-primary
                   text-white
                 "
-              >
-                プレミアム会員決済ページへ
-              </Button>
-            </div>
+                >
+                  プレミアム会員決済ページへ
+                </Button>
+              </div>
 
-            <div className="mt-4 text-xs text-text-base leading-relaxed">
-              <p>※ プレミアム会員は月額制のサブスクリプションです</p>
-              <p>※ お支払いは毎月自動更新されます</p>
-              <p>※ いつでも解約可能です</p>
+              <div className="mt-4 text-xs text-text-base leading-relaxed">
+                <p>※ プレミアム会員は月額制のサブスクリプションです</p>
+                <p>※ お支払いは毎月自動更新されます</p>
+                <p>※ いつでも解約可能です</p>
+              </div>
             </div>
-          </div>
-        </main>
+          </main>
+        </div>
       </div>
-    </div>
     </AuthGuard>
   );
 }

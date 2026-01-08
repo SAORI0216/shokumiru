@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "../features/auth/useUser";
+import { useUser } from "@/app/features/auth/useUser";
 
 type Props = {
   children: React.ReactNode;
@@ -10,19 +10,21 @@ type Props = {
 
 export default function AuthGuard({ children }: Props) {
   const router = useRouter();
-  const { user, loading } = useUser();
+  const { firebaseUser, appUser, loading } = useUser();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && (!firebaseUser || !appUser)) {
       router.push("/");
     }
-  }, [user, loading, router]);
+  }, [firebaseUser, appUser, loading, router]);
 
   if (loading) {
-    return <p>Loading ...</p>;
+    return <p>Loading...</p>;
   }
-  if (!user) {
+
+  if (!firebaseUser || !appUser) {
     return null;
   }
+
   return <>{children}</>;
 }

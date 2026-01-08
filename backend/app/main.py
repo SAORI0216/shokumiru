@@ -7,7 +7,7 @@ from app.routers import products_name   # ← かほり追加
 
 from app.routers import ocr
 from app.core.firebase import initialize_firebase
-from app.routers import auth_test
+from app.routers import auth
 
 app = FastAPI()
 
@@ -34,4 +34,4 @@ app.include_router(products.router)
 app.include_router(products_name.router)   # ← かほり追加
 app.include_router(ocr.router)
 app.include_router(products_ingredients.router)
-app.include_router(auth_test.router)
+app.include_router(auth.router)
