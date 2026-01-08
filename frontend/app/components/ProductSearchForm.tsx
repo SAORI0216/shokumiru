@@ -53,11 +53,19 @@ type ProductSearchFormProps = {
 };
 
 import { useState } from "react";
+import { useRouter } from "next/navigation"; // 追加
 
 export default function ProductSearchForm({ onSearch }: ProductSearchFormProps) {
   const [keyword, setKeyword] = useState("");
+  const router = useRouter(); // 追加
 
   const handleSearch = () => {
+    if (!keyword.trim()) return; // 🆕 空検索防止
+
+    //  ここが navigation（画面遷移）
+    router.push(`/search?q=${encodeURIComponent(keyword)}`);
+
+    // 既存の onSearch も必要なら残す
     if (onSearch) {
       onSearch(keyword);
     }
