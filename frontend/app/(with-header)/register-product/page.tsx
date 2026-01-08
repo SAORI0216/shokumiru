@@ -1,247 +1,3 @@
-// "use client";
-
-// import { useState } from "react";
-// import { useRouter } from "next/navigation";
-// import Header from "../components/Header";
-// import FilterPopup from "../components/FilterPopup";
-// import ProductSearchForm from "../components/ProductSearchForm";
-// import Button from "../components/Button";
-// import Toast from "../components/Toast";
-// import { useToast } from "../hooks/useToast";
-
-// export default function RegisterProductPage() {
-//   const router = useRouter();
-//   const [isFilterOpen, setIsFilterOpen] = useState(false);
-//   const [ocrLoading, setOcrLoading] = useState(false);
-//   const [submitLoading, setSubmitLoading] = useState(false);
-
-//   // ===== フォーム state =====
-//   const [productName, setProductName] = useState("");
-//   const [category, setCategory] = useState("");
-//   const [ingredients, setIngredients] = useState("");
-
-//   // ===== 画像プレビュー =====
-//   const [frontImage, setFrontImage] = useState<string | null>(null);
-//   const [backImage, setBackImage] = useState<string | null>(null);
-
-//   // ===== Toast =====
-//   const { visible, message, showToast } = useToast();
-
-//   // ===== OCR専用APIを呼ぶ =====
-//   const runOcr = async (file: File) => {
-//     console.log("OCR URL", `${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr`);
-
-//     const formData = new FormData();
-//     formData.append("image", file);
-
-//     const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr`, {
-//       method: "POST",
-//       body: formData,
-//     });
-
-//     if (!res.ok) {
-//       throw new Error("OCR failed");
-//     }
-
-//     return res.json();
-//   };
-
-//   const handleImageChange = async (
-//     e: React.ChangeEvent<HTMLInputElement>,
-//     type: "front" | "back"
-//   ) => {
-//     const file = e.target.files?.[0];
-//     if (!file) return;
-
-//     const previewUrl = URL.createObjectURL(file);
-//     if (type === "front") setFrontImage(previewUrl);
-//     else setBackImage(previewUrl);
-
-//     try {
-//       setOcrLoading(true);
-//       const ocrResult = await runOcr(file);
-
-//       setProductName(ocrResult.name ?? "");
-//       setCategory(ocrResult.category ?? "");
-//       setIngredients(ocrResult.ingredients_text ?? "");
-//     } catch (err) {
-//       console.error(err);
-//       showToast("画像の解析に失敗しました");
-//     } finally {
-//       setOcrLoading(false);
-//     }
-//   };
-
-//   // ===== 登録処理 =====
-//   const handleSubmit = async () => {
-//     console.log("submit start");
-//     try {
-//       setSubmitLoading(true);
-//       // Product 作成
-//       const productRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/products`, {
-//         method: "POST",
-//         headers: {
-//           "Content-Type": "application/json",
-//         },
-//         body: JSON.stringify({
-//           product_name: productName,
-//           category_id: 1,
-//         }),
-//       });
-
-//       if (!productRes.ok) {
-//         console.log("productRes", productRes.status);
-//         throw new Error("Product create failed");
-//       }
-
-//       const { id: productId } = await productRes.json();
-
-//       // 原材料 + AI 解析
-//       const ingredientRes = await fetch(
-//         `${process.env.NEXT_PUBLIC_API_BASE_URL}/products/${productId}/ingredients`,
-//         {
-//           method: "POST",
-//           headers: {
-//             "Content-Type": "application/json",
-//           },
-//           body: JSON.stringify({
-//             ingredients_text: ingredients,
-//             nutrition_text: null,
-//           }),
-//         }
-//       );
-
-//       console.log("ingredientRes", ingredientRes.status);
-
-//       if (!ingredientRes.ok) {
-//         throw new Error("Ingredient analysis failed");
-//       }
-
-//       // 完了 → 一覧へ
-//       router.push(`/my-products?new=${productId}`);
-//     } catch (e) {
-//       console.error(e);
-//       showToast("登録に失敗しました");
-//     } finally {
-//       setSubmitLoading(false);
-//     }
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-bg-base">
-//       <Header onFilterClick={() => setIsFilterOpen(true)} />
-
-//       <main className="mx-auto max-w-[375px] px-4 py-6">
-//         <ProductSearchForm />
-
-//         <p className="mt-6 text-center text-sm font-bold text-[#FF0505] leading-relaxed">
-//           ⚠️重複登録を避けるため、同じ商品がすでに
-//           <br />
-//           登録されていないかご確認をお願いします。
-//         </p>
-
-//         <h2 className="mt-6 text-center text-lg font-bold text-accent">商品登録</h2>
-
-//         {/* 撮影エリア */}
-//         <div className="mt-4 flex justify-center gap-4">
-//           {/* 表 */}
-//           <label className="flex cursor-pointer flex-col items-center gap-2">
-//             <input
-//               type="file"
-//               accept="image/*"
-//               capture="environment"
-//               className="hidden"
-//               onChange={(e) => handleImageChange(e, "front")}
-//             />
-
-//             <div className="flex h-[160px] w-[160px] items-center justify-center rounded-lg bg-placeholder overflow-hidden">
-//               {frontImage ? (
-//                 <img src={frontImage} alt="表画像" className="h-full w-full object-cover" />
-//               ) : (
-//                 <div className="flex flex-col items-center text-sm text-text-base/80">
-//                   <span className="text-xl">📷</span>
-//                   <span className="mt-1">撮影する</span>
-//                 </div>
-//               )}
-//             </div>
-
-//             <span className="text-sm font-semibold text-text-base">パッケージおもて</span>
-//           </label>
-
-//           {/* 裏 */}
-//           <label className="flex cursor-pointer flex-col items-center gap-2">
-//             <input
-//               type="file"
-//               accept="image/*"
-//               capture="environment"
-//               className="hidden"
-//               onChange={(e) => handleImageChange(e, "back")}
-//             />
-
-//             <div className="flex h-[160px] w-[160px] items-center justify-center rounded-lg bg-placeholder overflow-hidden">
-//               {backImage ? (
-//                 <img src={backImage} alt="裏画像" className="h-full w-full object-cover" />
-//               ) : (
-//                 <div className="flex flex-col items-center text-sm text-text-base/80">
-//                   <span className="text-xl">📷</span>
-//                   <span className="mt-1">撮影する</span>
-//                 </div>
-//               )}
-//             </div>
-
-//             <span className="text-sm font-semibold text-text-base">パッケージうら</span>
-//           </label>
-//         </div>
-
-//         {/* 商品名 */}
-//         <div className="mt-6">
-//           <span className="text-sm font-semibold text-text-base">商品名</span>
-//           <input
-//             value={productName}
-//             onChange={(e) => setProductName(e.target.value)}
-//             className="mt-1 w-full rounded-md border border-text-base bg-white px-3 py-2 text-sm"
-//           />
-//         </div>
-
-//         {/* カテゴリ */}
-//         <div className="mt-4">
-//           <span className="text-sm font-semibold text-text-base">カテゴリ</span>
-//           <input
-//             value={category}
-//             onChange={(e) => setCategory(e.target.value)}
-//             className="mt-1 w-full rounded-md border border-text-base bg-white px-3 py-2 text-sm"
-//           />
-//         </div>
-
-//         {/* 原材料 */}
-//         <div className="mt-4">
-//           <span className="text-sm font-semibold text-text-base">原材料名</span>
-//           <textarea
-//             rows={4}
-//             value={ingredients}
-//             onChange={(e) => setIngredients(e.target.value)}
-//             className="mt-1 w-full rounded-md border border-text-base bg-white px-3 py-2 text-sm"
-//           />
-//         </div>
-
-//         {/* 登録ボタン */}
-//         <div className="mt-6 flex justify-center">
-//           <Button
-//             className="px-10 bg-primary"
-//             onClick={handleSubmit}
-//             disabled={ocrLoading || submitLoading}
-//           >
-//             {submitLoading ? "処理中..." : "登録する"}
-//           </Button>
-//         </div>
-//       </main>
-
-//       <Toast visible={visible} message={message} />
-//       <FilterPopup isOpen={isFilterOpen} onClose={() => setIsFilterOpen(false)} />
-//     </div>
-//   );
-// }
-
 "use client";
 
 import { useState } from "react";
@@ -251,101 +7,152 @@ import Button from "@/app/components/Button";
 import Toast from "@/app/components/Toast";
 import { useToast } from "@/app/hooks/useToast";
 
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { storage } from "@/app/lib/firebase";
+
 export default function RegisterProductPage() {
   const router = useRouter();
+  const { visible, message, showToast } = useToast();
 
-  // ===== フォーム state =====
+  // ===== form =====
   const [productName, setProductName] = useState("");
-  const [category, setCategory] = useState("");
+  const [categoryId, setCategoryId] = useState<number | null>(null);
   const [ingredients, setIngredients] = useState("");
 
-  // ===== 画像プレビュー =====
+  // ===== preview =====
   const [frontImage, setFrontImage] = useState<string | null>(null);
   const [backImage, setBackImage] = useState<string | null>(null);
 
-  // ===== Loading =====
+  // ===== image URL (DB保存用) =====
+  const [frontImageUrl, setFrontImageUrl] = useState<string | null>(null);
+  const [backImageUrl, setBackImageUrl] = useState<string | null>(null);
+
+  // ===== loading =====
   const [ocrLoading, setOcrLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
 
-  // ===== Toast =====
-  const { visible, message, showToast } = useToast();
+  // ===== Firebase upload =====
+  async function uploadImage(file: File, path: string): Promise<string> {
+    const storageRef = ref(storage, path);
+    await uploadBytes(storageRef, file);
+    return await getDownloadURL(storageRef);
+  }
 
-  // ===== OCR API =====
-  const runOcr = async (file: File) => {
-    const formData = new FormData();
-    formData.append("image", file);
-
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr`, {
-      method: "POST",
-      body: formData,
-    });
-
-    if (!res.ok) throw new Error("OCR failed");
-    return res.json();
-  };
-
-  const handleImageChange = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    type: "front" | "back"
-  ) => {
+  // ===== 表面OCR =====
+  async function handleFrontImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const previewUrl = URL.createObjectURL(file);
-    if (type === "front") setFrontImage(previewUrl);
-    else setBackImage(previewUrl);
+    setFrontImage(URL.createObjectURL(file));
 
     try {
       setOcrLoading(true);
-      const ocrResult = await runOcr(file);
 
-      setProductName(ocrResult.name ?? "");
-      setCategory(ocrResult.category ?? "");
-      setIngredients(ocrResult.ingredients_text ?? "");
-    } catch (err) {
-      console.error(err);
-      showToast("画像の解析に失敗しました");
+      const url = await uploadImage(file, `products/front/${crypto.randomUUID()}`);
+      setFrontImageUrl(url);
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr/product-name`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image_url: url }),
+      });
+
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setProductName(data.product_name ?? "");
+    } catch {
+      showToast("表面画像の解析に失敗しました");
     } finally {
       setOcrLoading(false);
     }
-  };
+  }
 
-  // ===== 登録処理 =====
-  const handleSubmit = async () => {
+  // ===== 裏面OCR =====
+  async function handleBackImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setBackImage(URL.createObjectURL(file));
+
     try {
-      setSubmitLoading(true);
+      setOcrLoading(true);
 
-      // Product 作成
-      const productRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/products`, {
+      const url = await uploadImage(file, `products/back/${crypto.randomUUID()}`);
+      setBackImageUrl(url);
+
+      const ocrRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr/ingredients`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ product_name: productName, category_id: 1 }),
+        body: JSON.stringify({ image_url: url }),
       });
 
-      if (!productRes.ok) throw new Error("Product create failed");
-      const { id: productId } = await productRes.json();
+      if (!ocrRes.ok) throw new Error();
+      const ocrData = await ocrRes.json();
+      setIngredients(ocrData.ingredients_text);
 
-      // 原材料 + AI解析
-      const ingredientRes = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/products/${productId}/ingredients`,
+      // カテゴリ分類
+      const nameForClassify = productName?.trim() || "不明";
+      const categoryRes = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/category/classify`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ingredients_text: ingredients, nutrition_text: null }),
+          body: JSON.stringify({
+            product_name: nameForClassify,
+          }),
         }
       );
 
-      if (!ingredientRes.ok) throw new Error("Ingredient analysis failed");
-
-      // 完了 → 一覧へ
-      router.push(`/my-products?new=${productId}`);
+      if (!categoryRes.ok) {
+        setCategoryId(7);
+      } else {
+        const categoryData = await categoryRes.json();
+        setCategoryId(categoryData.category_id ?? 7);
+      }
     } catch (e) {
-      console.error(e);
+      console.error("OCR flow error:", e);
+      showToast("裏面画像の解析に失敗しました");
+      setCategoryId(7); // 保険
+    } finally {
+      setOcrLoading(false);
+    }
+  }
+
+  // ===== 登録 =====
+  async function handleSubmit() {
+    if (!frontImageUrl || !backImageUrl || !categoryId) {
+      showToast("未入力の項目があります");
+      return;
+    }
+
+    try {
+      setSubmitLoading(true);
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/products`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_name: productName || undefined,
+          category_id: categoryId,
+          images: {
+            front: frontImageUrl,
+            back: backImageUrl,
+          },
+          ingredients_text: ingredients,
+          ai_analysis: {},
+        }),
+      });
+
+      if (!res.ok) throw new Error();
+      const { product_id } = await res.json();
+
+      router.push(`/my-products?new=${product_id}`);
+    } catch {
       showToast("登録に失敗しました");
     } finally {
       setSubmitLoading(false);
     }
-  };
+  }
 
   return (
     <div className="min-h-screen bg-bg-base">
@@ -374,7 +181,7 @@ export default function RegisterProductPage() {
                   accept="image/*"
                   capture="environment"
                   className="hidden"
-                  onChange={(e) => handleImageChange(e, side as "front" | "back")}
+                  onChange={isFront ? handleFrontImageSelect : handleBackImageSelect}
                 />
                 <div
                   className="
@@ -401,6 +208,12 @@ export default function RegisterProductPage() {
             );
           })}
         </div>
+        {/* 解析中表示 */}
+        {ocrLoading && (
+          <p className="mt-2 text-sm text-[#FF0505] text-center">
+            解析中です…（5〜10秒ほどかかります）
+          </p>
+        )}
 
         {/* 商品名 */}
         <div className="mt-6">
@@ -427,8 +240,8 @@ export default function RegisterProductPage() {
             </span>
           </div>
           <input
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            value={categoryId ?? ""}
+            onChange={(e) => setCategoryId(Number(e.target.value))}
             placeholder="撮影後に自動入力されます"
             className="mt-1 w-full rounded-md border border-text-base bg-white px-3 py-2 text-sm text-text-base/70 focus:outline-none focus:ring-0 focus:border-text-base"
           />

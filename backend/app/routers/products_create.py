@@ -1,31 +1,54 @@
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.models.product import Product
-from app.schemas.products_create import (
-    ProductCreateRequest,
-    ProductCreateResponse,
-)
+from app.models.product import ProductIngredient
+from app.models.product import ProductImage
+from app.schemas.products_create import ProductCreateRequest
+from app.ai.service import analyze_and_save_product_tags
 
 router = APIRouter(prefix="/products", tags=["products"])
 
-
-@router.post("", response_model=ProductCreateResponse)
+@router.post("")
 def create_product(
     body: ProductCreateRequest,
     db: Session = Depends(get_db),
 ):
     try:
+        # products
         product = Product(
             product_name=body.product_name,
             category_id=body.category_id,
         )
-
         db.add(product)
         db.commit()
         db.refresh(product)
+
+        # product_images
+        image = ProductImage(
+            product_id=product.id,
+            front_image_url=body.images.front,
+            back_image_url=body.images.back,
+        )
+        db.add(image)
+
+        # product_ingredients
+        ingredient = ProductIngredient(
+            product_id=product.id,
+            ingredients_text=body.ingredients_text,
+        )
+        db.add(ingredient)
+
+        db.commit()
+
+        # 自動AI解析
+        analyze_and_save_product_tags(
+            db=db,
+            product_id=product.id,
+            ingredients_text=body.ingredients_text,
+            claims_text=None,
+        )
 
         return {"id": product.id}
 

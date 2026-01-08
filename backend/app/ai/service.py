@@ -1,4 +1,4 @@
-# AIで判定してDBに保存する“中身”
+# AIで判定してDBに保存するtag
 from sqlalchemy.orm import Session
 
 from app.ai.analyzer import analyze_ingredients
@@ -62,4 +62,5 @@ def analyze_and_save_product_tags(
 
 
     db.add(tag)
+    db.commit()
     return tag
