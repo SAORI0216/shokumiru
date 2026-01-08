@@ -6,20 +6,21 @@ import Button from "@/app/components/Button";
 import { auth } from "@/app/lib/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useUser } from "@/app/features/auth/useUser";
+import { apiFetch } from "@/app/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const { user, loading } = useUser();
+  const { firebaseUser, appUser, loading } = useUser();
 
   // ⭐ログイン済み制御
   useEffect(() => {
-    if (!loading && user) {
+    if (!loading && firebaseUser && appUser) {
       router.push("/categories");
     }
-  }, [user, loading, router]);
+  }, [firebaseUser, appUser, loading, router]);
 
   if (loading) {
     return <p>Loading...</p>;
@@ -27,11 +28,7 @@ export default function LoginPage() {
 
   const handleLogin = async () => {
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const idToken = await userCredential.user.getIdToken();
-      console.log("Firebase ID Token:", idToken);
-      console.log("login success:", userCredential.user);
-      router.push("/categories");
+      await signInWithEmailAndPassword(auth, email, password);
     } catch (err: any) {
       console.error(err);
       setError("ログインに失敗しました");

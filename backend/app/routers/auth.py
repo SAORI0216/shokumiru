@@ -3,8 +3,8 @@ from app.auth.dependencies import get_current_user
 from app.models.user import User
 
 router = APIRouter(
-    prefix="/auth-test",
-    tags=["auth-test"],
+    prefix="/auth",
+    tags=["auth"]
 )
 
 @router.get("/me")
