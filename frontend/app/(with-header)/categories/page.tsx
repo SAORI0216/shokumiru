@@ -5,18 +5,17 @@ import Link from "next/link";
 import Image from "next/image";
 
 export default function CategoriesPage() {
-
   const categories = [
     {
       id: 1,
-      label: "加工食品（レトルト・缶詰など）",
+      label: "お惣菜（レトルト・缶詰など）",
       icon: "/categories/categories-icon1.png",
     },
     { id: 2, label: "調味料・オイル", icon: "/categories/categories-icon2.png" },
     { id: 3, label: "スイーツ・お菓子", icon: "/categories/categories-icon3.png" },
     { id: 4, label: "飲料", icon: "/categories/categories-icon8.png" },
     { id: 5, label: "パン・シリアル・穀物", icon: "/categories/categories-icon5.png" },
-    { id: 6, label: "冷凍食品", icon: "/categories/categories-icon6.png" },
+    // { id: 6, label: "冷凍食品", icon: "/categories/categories-icon6.png" },
     { id: 7, label: "その他", icon: "/categories/categories-icon7.png" },
   ];
 

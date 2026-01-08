@@ -7,6 +7,7 @@ import Toast from "./Toast";
 import { useToast } from "../hooks/useToast";
 import { FilterData } from "@/app/lib/types/filter";
 import { saveUserFilter } from "@/app/features/filter/filterApi";
+import { useFilter } from "@/app/context/FilterContext";
 
 type ApiFilter = {
   id: number;
@@ -18,8 +19,6 @@ type FilterPopupProps = {
   isOpen: boolean;
   onClose: () => void;
   userFilters: ApiFilter[];
-  selectedFilterId: number | null; // 親と共有
-  setSelectedFilterId: (id: number | null) => void; // 親に選択IDを伝える
 };
 
 const allergyOptions = [
@@ -62,17 +61,12 @@ type UIFilter = {
   uncheckedAdditives: string[];
 };
 
-export default function FilterPopup({
-  isOpen,
-  onClose,
-  userFilters,
-  selectedFilterId,
-  setSelectedFilterId,
-}: FilterPopupProps) {
+export default function FilterPopup({ isOpen, onClose, userFilters }: FilterPopupProps) {
   const { visible, message, showToast } = useToast();
+  const { filterId, setFilterId } = useFilter();
 
   const [localFilters, setLocalFilters] = useState<ApiFilter[]>(userFilters);
-  const selectedFilter = localFilters.find((f) => f.id === selectedFilterId);
+  const selectedFilter = localFilters.find((f) => f.id === filterId);
   const [editFilter, setEditFilter] = useState<UIFilter | null>(null);
   const [showPopup, setShowPopup] = useState(isOpen);
 
@@ -80,18 +74,15 @@ export default function FilterPopup({
   useEffect(() => {
     if (isOpen) {
       setShowPopup(true);
-
-      // 🔹 ここを変更
-      // フィルタ編集画面ではなく、ユーザー選択画面から開始
-      setSelectedFilterId(null);
+      setFilterId(null); // ユーザー選択画面から開始
       setEditFilter(null);
     } else {
       const timer = setTimeout(() => setShowPopup(false), 300);
       return () => clearTimeout(timer);
     }
-  }, [isOpen]);
+  }, [isOpen, setFilterId]);
 
-  // 選択したユーザーが変わったらeditFilterを初期化
+  // フィルタ選択時にUI用データを生成
   useEffect(() => {
     if (!selectedFilter) return;
 
@@ -100,7 +91,7 @@ export default function FilterPopup({
       allergies: allergyOptions.filter((a) => f[a.key]).map((a) => a.label),
       restrictionSelected: restrictionOptions.filter((r) => f[r.key]).map((r) => r.label),
       nutritionSelected: nutritionOptions.filter((n) => f[n.key]).map((n) => n.label),
-      uncheckedAdditives: [], // 添加物は常に初期チェックON
+      uncheckedAdditives: [],
     });
   }, [selectedFilter?.id]);
 
@@ -126,7 +117,6 @@ export default function FilterPopup({
       setLocalFilters((prev) =>
         prev.map((f) => (f.id === selectedFilter.id ? { ...f, filters: editFilter } : f))
       );
-      // editFilterは保持するのでチェックは消えない
     } catch (err) {
       console.error(err);
       showToast("更新に失敗しました");
@@ -152,10 +142,10 @@ export default function FilterPopup({
           transform transition-all duration-500
           ${isOpen ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}
       >
-        {/* タイトル + 閉じる */}
+        {/* タイトル + 閉じるボタン（完全再現） */}
         <div className="relative mb-4">
           <h2 className="text-center text-lg font-bold text-text-base">
-            {selectedFilter ? `${selectedFilter.filter_name}さんのフィルタ` : "ユーザーを選択"}
+            {selectedFilter ? `${selectedFilter.filter_name}さんのフィルタ` : "ユーザーを選択する"}
           </h2>
           <button
             onClick={onClose}
@@ -170,15 +160,15 @@ export default function FilterPopup({
         </div>
 
         {/* ユーザー選択画面 */}
-        {!selectedFilter && localFilters.length > 0 && (
+        {!selectedFilter && (
           <div className="flex flex-col gap-2 mb-4">
             {localFilters.map((f) => (
               <button
                 key={f.id}
-                onClick={() => setSelectedFilterId(f.id)} // ← 親に選択IDを伝える
+                onClick={() => setFilterId(f.id)}
                 className="w-full rounded-xl border-3 border-gray-300 bg-white py-2 text-center text-sm font-bold hover:border-primary transition"
               >
-                {f.filter_name}
+                {f.filter_name}さん
               </button>
             ))}
           </div>
@@ -188,8 +178,10 @@ export default function FilterPopup({
         {selectedFilter && editFilter && (
           <>
             {/* アレルギー */}
+            <div className="border-t border-dashed border-text-base my-2" />
             <p className="text-sm font-bold text-text-base">アレルギー</p>
             <p className="text-xs text-text-base mb-2">選択したアレルゲンを含まない商品を探す</p>
+
             <div className="grid grid-cols-4 gap-3 mb-4">
               {allergyOptions.map((item) => {
                 const active = editFilter.allergies.includes(item.label);

@@ -1,25 +1,19 @@
 "use client";
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState } from "react";
 
-type FilterContextType = {
-  selectedFilterId: number | null;
-  setSelectedFilterId: (id: number | null) => void;
-};
+const FilterContext = createContext<{
+  filterId: number | null;
+  setFilterId: (id: number | null) => void;
+}>({
+  filterId: null,
+  setFilterId: () => {},
+});
 
-const FilterContext = createContext<FilterContextType | undefined>(undefined);
-
-export const FilterProvider = ({ children }: { children: ReactNode }) => {
-  const [selectedFilterId, setSelectedFilterId] = useState<number | null>(null);
-
+export const FilterProvider = ({ children }: { children: React.ReactNode }) => {
+  const [filterId, setFilterId] = useState<number | null>(null);
   return (
-    <FilterContext.Provider value={{ selectedFilterId, setSelectedFilterId }}>
-      {children}
-    </FilterContext.Provider>
+    <FilterContext.Provider value={{ filterId, setFilterId }}>{children}</FilterContext.Provider>
   );
 };
 
-export const useFilter = () => {
-  const context = useContext(FilterContext);
-  if (!context) throw new Error("useFilter must be used within FilterProvider");
-  return context;
-};
+export const useFilter = () => useContext(FilterContext);

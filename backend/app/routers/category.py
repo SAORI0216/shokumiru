@@ -1,18 +1,18 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.core.database import get_db
-from app.schemas.category import CategoryProductsResponse
-from app.services.category_service import get_products_by_category
+from app.services.category_service import get_products_by_category_with_filter
 
-router = APIRouter(
-    prefix="/categories",
-    tags=["categories"]
-)
+router = APIRouter(prefix="/categories", tags=["categories"])
 
-@router.get("/{category_id}",response_model=CategoryProductsResponse)
-def get_category_products(
+@router.get("/{category_id}/products")
+def get_products(
     category_id: int,
-    db: Session = Depends(get_db)
+    filter_id: int | None = Query(None),
+    db: Session = Depends(get_db),
 ):
-    return get_products_by_category(db, category_id)
-
+    return get_products_by_category_with_filter(
+        db=db,
+        category_id=category_id,
+        filter_id=filter_id,
+    )

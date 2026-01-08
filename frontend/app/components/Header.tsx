@@ -35,7 +35,7 @@ export default function Header({ onFilterClick, selectedFilterName }: HeaderProp
       {/* ===== ヘッダー ===== */}
       <header className="w-full bg-white px-4 py-2 shadow-sm">
         {/* 上段: ロゴ（左）、選択中フィルタ名（右） */}
-        <div className="flex justify-between items-center mb-2">
+        <div className="flex justify-between items-center">
           {/* ロゴ */}
           <button
             onClick={() => handleNavigate("/categories")}
