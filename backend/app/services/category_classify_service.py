@@ -12,7 +12,7 @@ async def classify_category(product_name: str) -> CategoryClassifyResponse:
 あなたは食品カテゴリ分類AIです。
 
 【カテゴリ一覧】
-1: 加工食品（カレー、シチュー、グラタン、肉まん 等）
+1: お惣菜（カレー、シチュー、グラタン、肉まん、缶詰 等）
 3: スイーツ・お菓子（プリン、アイス、シュークリーム、クッキー 等）
 
 【定義】
