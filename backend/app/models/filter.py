@@ -6,7 +6,7 @@ class UserFilter(Base):
     __tablename__ = "user_filters"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    user_id = Column(Integer, nullable=False)
     filter_name = Column(String(255), nullable=False)
 
     egg = Column(Boolean, nullable=False, server_default="false")

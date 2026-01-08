@@ -1,8 +1,8 @@
 export type FilterData = {
-  allergies: string[];
-  restrictionSelected: string[];
-  nutritionSelected: string[];
-  uncheckedAdditives: string[];
+  allergies: Record<string, boolean>;
+  restrictionSelected: Record<string, boolean>;
+  nutritionSelected: Record<string, boolean>;
+  uncheckedAdditives: Record<string, boolean>;
 };
 
 export type UserFilter = {

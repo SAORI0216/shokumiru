@@ -20,7 +20,7 @@ export function convertFilterToBackend(filter: FilterData): BackendFilterPayload
       if (category === "uncheckedAdditives") {
         /**
          * 添加物は
-         * ・デフォルト：true（避ける）
+         * ・デフォルト：true
          * ・チェックを外したらfalse
          *
          * uncheckedAdditivesに含まれていなければtrue
