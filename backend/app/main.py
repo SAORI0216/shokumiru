@@ -34,8 +34,6 @@ app.include_router(category.router)
 app.include_router(products.router)
 app.include_router(products_name.router)   # ← かほり追加
 app.include_router(ocr.router)
-app.include_router(products_ingredients.router)
 app.include_router(filter_router.router)
-app.include_router(auth_test.router)
 app.include_router(auth.router)
 app.include_router(ai.router)
