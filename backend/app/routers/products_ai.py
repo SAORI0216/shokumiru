@@ -1,4 +1,3 @@
-#再解析・管理用に残しているファイル（フロントから使っていない）
 from app.schemas.ai import AnalyzeRequest
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -10,7 +9,7 @@ from app.schemas.product_tags import ProductTagsResponse
 
 router = APIRouter(prefix="/products", tags=["products-ai"])
 
-# AI解析してDBに保存
+# 1つの商品に対してAI解析を実行するAPI
 @router.post("/{product_id}/ai/analyze")
 def analyze_product_ai(
     product_id: int,
@@ -26,7 +25,7 @@ def analyze_product_ai(
     return {"status": "ok"}
 
 
-# AI判定結果を取得
+# AI判定結果を取得AI解析で付いたタグ結果を取得するAPI
 @router.get("/{product_id}/tags")
 def get_product_tags(product_id: int, db: Session = Depends(get_db)):
     tag = db.query(ProductTag)\

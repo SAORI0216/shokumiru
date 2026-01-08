@@ -5,6 +5,7 @@ import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/app/lib/firebase";
 import Button from "@/app/components/Button";
 import { useUser } from "@/app/features/auth/useUser";
+import { apiFetch } from "@/app/lib/api";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -31,7 +32,6 @@ export default function SignupPage() {
     }
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      console.log("signup success:", userCredential.user);
       router.push("/categories");
     } catch (err: any) {
       console.error(err);

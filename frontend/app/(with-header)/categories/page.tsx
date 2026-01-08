@@ -3,8 +3,20 @@
 import ProductSearchForm from "@/app/components/ProductSearchForm";
 import Link from "next/link";
 import Image from "next/image";
+import { useEffect } from "react";
+import { useUser } from "@/app/features/auth/useUser";
 
 export default function CategoriesPage() {
+  const { firebaseUser, appUser, loading } = useUser();
+
+  useEffect(() => {
+    if (!loading) {
+      console.log("firebaseUser:", firebaseUser);
+      console.log("appUser:", appUser);
+      console.log("appUser.id:", appUser?.id);
+    }
+  }, [loading, firebaseUser, appUser]);
+
   const categories = [
     {
       id: 1,
