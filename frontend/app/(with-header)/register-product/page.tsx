@@ -9,6 +9,8 @@ import { useToast } from "@/app/hooks/useToast";
 
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage } from "@/app/lib/firebase";
+import Image from "next/image";
+
 
 export default function RegisterProductPage() {
   const router = useRouter();
@@ -232,20 +234,65 @@ export default function RegisterProductPage() {
         </div>
 
         {/* カテゴリ */}
-        <div className="mt-4">
-          <div className="flex items-center gap-2">
-            <span className="text-base font-semibold text-text-base">カテゴリ</span>
-            <span className="text-sm font-normal text-text-base/80">
-              （入力が違う場合は訂正してください）
-            </span>
-          </div>
-          <input
-            value={categoryId ?? ""}
-            onChange={(e) => setCategoryId(Number(e.target.value))}
-            placeholder="撮影後に自動入力されます"
-            className="mt-1 w-full rounded-md border border-text-base bg-white px-3 py-2 text-sm text-text-base/70 focus:outline-none focus:ring-0 focus:border-text-base"
-          />
-        </div>
+<div className="mt-4">
+  <div className="flex items-center gap-2">
+    <span className="text-base font-semibold text-text-base">カテゴリ</span>
+    <span className="text-sm font-normal text-text-base/80">
+      （入力が違う場合は訂正してください）
+    </span>
+  </div>
+
+  <div className="relative mt-1">
+    <select
+      value={categoryId ?? ""}
+      onChange={(e) => setCategoryId(Number(e.target.value))}
+      className={`
+        w-full
+        appearance-none
+        rounded-md
+        border
+        border-text-base
+        bg-white
+        px-3
+        py-2
+        pr-10
+        text-sm
+        text-text-base
+        cursor-pointer
+        focus:outline-none
+        focus:ring-0
+        focus:border-text-base
+        ${
+      categoryId
+        ? "text-text-base"
+        : "text-text-base/40"
+    }
+  `}
+    >
+      <option value="" disabled>
+        撮影後に自動入力されます
+      </option>
+      <option value={1}>お惣菜（レトルト・缶詰等）</option>
+      <option value={2}>調味料・オイル</option>
+      <option value={3}>スイーツ・お菓子</option>
+      <option value={4}>飲料</option>
+      <option value={5}>パン・シリアル・穀物</option>
+      {/* <option value={6}>冷凍食品</option> */}
+      <option value={7}>その他</option>
+    </select>
+
+    {/* ▼ カスタム下向きアイコン */}
+    <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+      <Image
+        src="/images/category_polygon2.png"
+        alt="category dropdown"
+        width={14}
+        height={8}
+        className="opacity-80"
+      />
+    </div>
+  </div>
+</div>
 
         {/* 原材料名 */}
         <div className="mt-4">
