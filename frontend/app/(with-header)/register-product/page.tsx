@@ -129,9 +129,19 @@ export default function RegisterProductPage() {
     try {
       setSubmitLoading(true);
 
+      // ★ Firebase ID Token を取得
+      const auth = (await import("firebase/auth")).getAuth();
+      const user = auth.currentUser;
+      if (!user) throw new Error("not logged in");
+
+      const idToken = await user.getIdToken();
+
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/products`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`, // ★ 追加
+        },
         body: JSON.stringify({
           product_name: productName || undefined,
           category_id: categoryId,
@@ -140,14 +150,13 @@ export default function RegisterProductPage() {
             back: backImageUrl,
           },
           ingredients_text: ingredients,
-          ai_analysis: {},
         }),
       });
 
       if (!res.ok) throw new Error();
-      const { product_id } = await res.json();
+      const { id } = await res.json();
 
-      router.push(`/my-products?new=${product_id}`);
+      router.push(`/my-products?new=${id}`);
     } catch {
       showToast("登録に失敗しました");
     } finally {
