@@ -10,6 +10,8 @@ from app.services.filter_service import (
     save_filter,
     get_user_filters,
 )
+from app.auth.dependencies import get_current_user
+from app.models.user import User
 
 router = APIRouter(
     prefix="/filters",
@@ -23,14 +25,12 @@ router = APIRouter(
 @router.post("/")
 def upsert_filter(
     payload: FilterCreate,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    # 🔽 仮のユーザーID（あとで認証実装時に差し替え）
-    user_id = 1
-
     return save_filter(
         db=db,
-        user_id=user_id,
+        user_id=current_user.id,
         payload=payload,
     )
 
@@ -44,14 +44,12 @@ def upsert_filter(
     response_model=UserFilterListResponse,
 )
 def get_filters(
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    # 🔽 仮のユーザーID（あとで認証実装時に差し替え）
-    user_id = 1
-
     filters = get_user_filters(
         db=db,
-        user_id=user_id,
+        user_id=current_user.id,
     )
 
     return {
