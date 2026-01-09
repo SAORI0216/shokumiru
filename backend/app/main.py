@@ -9,6 +9,10 @@ from app.routers import filter as filter_router
 from app.routers import ai
 from app.core.firebase import initialize_firebase
 from app.routers import auth
+from app.routers import my_products
+from fastapi.openapi.utils import get_openapi
+
+
 
 app = FastAPI()
 
@@ -28,6 +32,32 @@ def status():
 def startup_event():
     initialize_firebase()
 
+def custom_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    openapi_schema = get_openapi(
+        title="成分かんたん比較アプリ「しょくみる」 API",
+        version="1.0.0",
+        description="Firebase Auth付きAPI",
+        routes=app.routes,
+    )
+
+    openapi_schema["components"]["securitySchemes"] = {
+        "BearerAuth": {
+            "type": "http",
+            "scheme": "bearer",
+            "bearerFormat": "JWT",
+        }
+    }
+
+    app.openapi_schema = openapi_schema
+    return app.openapi_schema
+
+
+app.openapi = custom_openapi
+
+
 app.include_router(products_create.router)
 app.include_router(products_ai.router)
 app.include_router(category.router)
@@ -37,3 +67,5 @@ app.include_router(ocr.router)
 app.include_router(filter_router.router)
 app.include_router(auth.router)
 app.include_router(ai.router)
+app.include_router(my_products.router)
+

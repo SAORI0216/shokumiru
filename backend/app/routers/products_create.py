@@ -2,9 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.auth.dependencies import get_current_user
+from app.models.user import User
+
 from app.models.product import Product
 from app.models.product import ProductIngredient
 from app.models.product import ProductImage
+from app.models.user_product import UserProduct
+
 from app.schemas.products_create import ProductCreateRequest
 from app.ai.service import analyze_and_save_product_tags
 
@@ -14,6 +19,7 @@ router = APIRouter(prefix="/products", tags=["products"])
 def create_product(
     body: ProductCreateRequest,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     try:
         # products
@@ -24,6 +30,13 @@ def create_product(
         db.add(product)
         db.commit()
         db.refresh(product)
+
+        # user_products
+        user_product = UserProduct(
+            user_id=current_user.id,
+            product_id=product.id,
+        )
+        db.add(user_product)
 
         # product_images
         image = ProductImage(
