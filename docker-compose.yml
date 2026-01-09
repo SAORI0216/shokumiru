@@ -46,7 +46,6 @@ services:
       DATABASE_URL: postgresql://postgres:password@db:5432/appdb
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
     depends_on:
       - db

@@ -9,6 +9,7 @@ from app.routers import filter as filter_router
 from app.routers import ai
 from app.core.firebase import initialize_firebase
 from app.routers import auth
+from app.routers import stripe
 from app.routers import my_products
 from fastapi.openapi.utils import get_openapi
 
@@ -67,5 +68,6 @@ app.include_router(ocr.router)
 app.include_router(filter_router.router)
 app.include_router(auth.router)
 app.include_router(ai.router)
+app.include_router(stripe.router)
 app.include_router(my_products.router)
 
