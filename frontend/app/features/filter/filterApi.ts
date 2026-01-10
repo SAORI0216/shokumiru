@@ -22,9 +22,9 @@ type SaveUserFilterParams = {
 export async function saveUserFilter({ id, filterName, filter }: SaveUserFilterParams) {
   const payload = convertFilterToBackend(filter);
 
-  return apiFetch("/filters",{
-    method:"POST",
-    body:JSON.stringify({
+  return apiFetch("/filters", {
+    method: "POST",
+    body: JSON.stringify({
       id,
       filter_name: filterName,
       filters: payload,
