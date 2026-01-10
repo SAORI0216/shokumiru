@@ -28,8 +28,8 @@ def create_checkout_session():
                 "quantity": 1,
             }
         ],
-        success_url="http://localhost:3000/premium?success=true",
-        cancel_url="http://localhost:3000/premium?cancel=true",
+        success_url="http://localhost:3000/success",
+        cancel_url="http://localhost:3000/cancel",
 
     )
     return {"url": session.url}
