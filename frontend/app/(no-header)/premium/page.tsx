@@ -27,35 +27,11 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Button from "@/app/components/Button";
 import AuthGuard from "@/app/components/AuthGuard";
 import { useEffect, useState } from "react";
-import { useToast } from "@/app/hooks/useToast";
 
 export default function PremiumPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { showToast } = useToast();
-
-  // トースト表示フラグ
-  const [toastShown, setToastShown] = useState(false);
-
-  // 決済結果のトースト
-  useEffect(() => {
-    if (toastShown) return; // 一度表示したら再表示しない
-
-    const success = searchParams.get("success") === "true";
-    const cancel = searchParams.get("cancel") === "true";
-
-    if (success) {
-      showToast("支払いが完了しました 🎉");
-      setToastShown(true);
-      // URL からクエリを消す
-      router.replace(pathname);
-    } else if (cancel) {
-      showToast("支払いがキャンセルされました");
-      setToastShown(true);
-      router.replace(pathname);
-    }
-  }, [searchParams, pathname, router, showToast, toastShown]);
 
   // 決済開始
   const handleCheckout = async () => {
@@ -67,7 +43,6 @@ export default function PremiumPage() {
         throw new Error("checkout session 作成に失敗しました");
       }
       const data = await res.json();
-      // 別タブで開くと SPA のページが消えないのでトーストも見える
       window.open(data.url, "_blank");
     } catch (error) {
       showToast("決済処理の開始に失敗しました");
