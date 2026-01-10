@@ -138,8 +138,8 @@ export default function FilterPopup({ isOpen, onClose, userFilters }: FilterPopu
       {/* 本体 */}
       <div
         className={`fixed top-10 left-1/2 z-50 w-[341px] -translate-x-1/2 rounded-lg bg-white/80 p-4
-          backdrop-blur-md shadow-2xl max-h-[90vh] overflow-y-auto
-          transform transition-all duration-500
+          backdrop-blur-md shadow-2xl max-h-[calc(100vh-88px-40px)]
+          overflow-y-auto transition-all duration-500
           ${isOpen ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}
       >
         {/* タイトル + 閉じるボタン（完全再現） */}
