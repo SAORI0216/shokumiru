@@ -35,15 +35,12 @@ export default function Cancel() {
             <div className="mx-auto w-full max-w-[320px] min-h-[380px] rounded-xl bg-white/95 px-6 pt-10 pb-10 shadow-md animate-fade-in text-center flex flex-col">
               {/*キャンセルアイコン*/}
               <div className="mb-8 flex justify-center">
-                 <Image
-                  src="/images/cancel.png"
-                  alt="cancel"
-                  width={110}
-                  height={110}
-                />
-              </div> 
+                <Image src="/images/cancel.png" alt="cancel" width={110} height={110} />
+              </div>
               {/* メッセージ */}
-              <p className="mb-14 text-sm font-bold text-text-base">お支払いがキャンセルされました。</p>
+              <p className="mb-14 text-sm font-bold text-text-base">
+                お支払いがキャンセルされました。
+              </p>
               {/* ボタン */}
               <div className="mt-auto space-y-3">
                 {/* 会員登録ページへ */}

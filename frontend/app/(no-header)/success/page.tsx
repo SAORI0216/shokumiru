@@ -35,13 +35,8 @@ export default function Success() {
             <div className="mx-auto w-full max-w-[320px] min-h-[380px] rounded-xl bg-white/95 px-6 pt-10 pb-10 shadow-md animate-fade-in text-center flex flex-col">
               {/*成功アイコン*/}
               <div className="mb-8 flex justify-center">
-                 <Image
-                  src="/images/success.png"
-                  alt="success"
-                  width={110}
-                  height={110}
-                />
-              </div> 
+                <Image src="/images/success.png" alt="success" width={110} height={110} />
+              </div>
               {/* メッセージ */}
               <p className="text-sm font-bold text-text-base">プレミアム会員登録が完了しました🎉</p>
               <p className="mt-4 text-sm text-text-base">引き続きサービスをお楽しみください。</p>

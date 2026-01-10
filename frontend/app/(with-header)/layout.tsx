@@ -51,15 +51,10 @@ function HeaderWrapper({ children }: { children: React.ReactNode }) {
   return (
     <>
       {/* ヘッダー */}
-      <Header
-        onFilterClick={() => setIsFilterOpen(true)}
-        selectedFilterName={selectedFilterName}
-      />
+      <Header onFilterClick={() => setIsFilterOpen(true)} selectedFilterName={selectedFilterName} />
 
       {/* ページ本体 */}
-      <main className="pb-[90px] animate-fade-in">
-        {children}
-      </main>
+      <main className="pb-[90px] animate-fade-in">{children}</main>
 
       {/* フィルタポップアップ */}
       {!loading && (
