@@ -4,12 +4,12 @@ from app.models.user import User
 def seed_users(db: Session):
     users_data = [
         {
-            "firebase_uid":"test-user-001",
+            "firebase_uid":"YrsBHvJHRDcn4f0tQUXOxTTkQDY2",
             "is_premium":False,
         },
         {
-            "firebase_uid":"test-user-002",
-            "is_premium":True,
+            "firebase_uid":"KyDiz2GfNUW5ua4zARc7lqDYOXB2",
+            "is_premium":False,
         },
     ]
 

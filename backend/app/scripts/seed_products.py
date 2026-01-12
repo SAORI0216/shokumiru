@@ -3,8 +3,11 @@ from app.models.product import Product
 from app.models.category import Category
 
 def seed_products(db: Session):
-    processed_food = db.query(Category).filter(Category.category_name == "加工食品（レトルト・缶詰など）").first()
+    processed_food = db.query(Category).filter(Category.category_name == "お惣菜（レトルト・缶詰など）").first()
     sweets = db.query(Category).filter(Category.category_name == "スイーツ・お菓子").first()
+    drink = db.query(Category).filter(Category.category_name == "飲料").first()
+    grain = db.query(Category).filter(Category.category_name == "パン・シリアル・穀物").first()
+
 
     if not processed_food or not sweets:
         raise ValueError("❌ Category が見つかりません。categories の seed を確認してください")
@@ -18,8 +21,24 @@ def seed_products(db: Session):
         ("国産野菜のこくうまシチュー", processed_food.id),
         ("無添加お豆グラタン", processed_food.id),
         ("美味しい肉まん", processed_food.id),
+        ("バジルレモンサラダチキン", processed_food.id),
+        ("こんにゃく麺の濃厚味噌ラーメン", processed_food.id),
+        ("もちもちお米の平麺ベトナムフォー", processed_food.id),
+        ("大豆ミートのヴィーガンパスタソース", processed_food.id),
 
         ("脂肪分ゼロ濃厚抹茶アイス", sweets.id),
+        ("クリームたっぷりロカボシュークリーム", sweets.id),
+        ("ヘルシーおからクッキー", sweets.id),
+        ("しっとりアーモンドパウンドケーキ", sweets.id),
+        ("豆乳たっぷりチョコレート", sweets.id),
+        ("プロテイングミ", sweets.id),
+        ("お豆腐やさんが作ったとうふドーナツ", sweets.id),
+        ("はちみつギリシャヨーグルト", sweets.id),
+        ("きなこと大豆のどら焼き", sweets.id),
+
+        ("ぶどうジュース", drink.id),
+
+        ("もっちり米粉パン", grain.id),
     ]
     
     products = []

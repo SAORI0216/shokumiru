@@ -4,7 +4,7 @@ from app.models.filter import UserFilter
 
 def seed_user_filters(db: Session):
     user = db.query(User).filter(
-        User.firebase_uid == "test-user-001"
+        User.firebase_uid == "KyDiz2GfNUW5ua4zARc7lqDYOXB2"
     ).first()
 
     if not user:
@@ -14,21 +14,15 @@ def seed_user_filters(db: Session):
     filters_data = [
         {
             "filter_name": "母",
-            "egg": False,
             "milk": True,
-            "wheat": False,
-            "peanut": False,
-            "vegan": False,
-            "glutenfree": False,
+            "wheat": True,
+            "low_calorie":True,
         },
         {
-            "filter_name": "ミルちゃん",
+            "filter_name": "ミル",
             "egg": True,
-            "milk": True,
-            "wheat": False,
             "peanut": True,
-            "vegan": False,
-            "glutenfree": False,
+            "high_protein": True,
         },
     ]
 
