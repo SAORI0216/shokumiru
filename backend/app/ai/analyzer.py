@@ -13,6 +13,8 @@ def analyze_ingredients(raw_text: str, claims_text: str = "") -> dict:
     normalized["claims_text"] = claims_text
 
     classified = classify_ingredients(normalized)
+    print("=== CLASSIFY RESULT ===")
+    print(classified)
 
     return {
         "raw_text": raw_text,

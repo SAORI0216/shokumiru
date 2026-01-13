@@ -1,39 +1,56 @@
-# AIで判定してDBに保存するtag
 from sqlalchemy.orm import Session
 
 from app.ai.analyzer import analyze_ingredients
 from app.models.product_tags import ProductTag
+from app.models.product import ProductIngredient
+from app.ai.nutrition_parser import (
+    parse_nutrition_text,
+    nutrition_flags_from_values,
+)
+
+def vegan_from_confidence(confidence: str) -> bool:
+    return confidence in ("high", "medium")
 
 
 def analyze_and_save_product_tags(
     *,
     db: Session,
     product_id: int,
-    ingredients_text: str,
-    claims_text: str | None = None,
 ) -> ProductTag:
     print("START analyze_and_save_product_tags")
-    """
-    原材料テキストをAI解析し、product_tagsに保存する
-    本番API・バッチ・debug_run から共通で呼ばれる中核ロジック
-    """
 
-    # 1. AI解析
-    print("START analyze_ingredients")
-    result = analyze_ingredients(
-        raw_text=ingredients_text,
-        claims_text=claims_text,
+    ingredient = (
+        db.query(ProductIngredient)
+        .filter(ProductIngredient.product_id == product_id)
+        .first()
     )
-    print("END analyze_ingredients")
+    if not ingredient:
+        raise ValueError("ProductIngredient not found")
 
-    # 2. 既存データがあれば削除（再解析対応）
-    print("DELETE old product_tags")
+    result = analyze_ingredients(
+        raw_text=ingredient.ingredients_text,
+        claims_text="",
+    )
+
+    vegan_confidence = result.get("restriction_vegan_confidence", "unknown")
+    restriction_vegan = vegan_from_confidence(vegan_confidence)
+
+
     db.query(ProductTag).filter(
         ProductTag.product_id == product_id
     ).delete()
 
-    # 3. ORMオブジェクト生成
-    print("CREATE ProductTag object")
+    nutrition_flags = {
+        "nutrient_low_carb": False,
+        "nutrient_low_fat": False,
+        "nutrient_high_protein": False,
+        "nutrient_low_calorie": False,
+    }
+
+    if ingredient.nutrition_text:
+        values = parse_nutrition_text(ingredient.nutrition_text)
+        nutrition_flags = nutrition_flags_from_values(values)
+
     tag = ProductTag(
         product_id=product_id,
 
@@ -46,13 +63,13 @@ def analyze_and_save_product_tags(
         allergen_shrimp=result["allergen_shrimp"],
         allergen_crab=result["allergen_crab"],
 
-        restriction_vegan=result["restriction_vegan"],
+        restriction_vegan=restriction_vegan,
         restriction_glutenfree=result["restriction_glutenfree"],
 
-        nutrient_low_carb=result["nutrient_low_carb"],
-        nutrient_low_fat=result["nutrient_low_fat"],
-        nutrient_high_protein=result["nutrient_high_protein"],
-        nutrient_low_calorie=result["nutrient_low_calorie"],
+        nutrient_low_carb=nutrition_flags["nutrient_low_carb"],
+        nutrient_low_fat=nutrition_flags["nutrient_low_fat"],
+        nutrient_high_protein=nutrition_flags["nutrient_high_protein"],
+        nutrient_low_calorie=nutrition_flags["nutrient_low_calorie"],
 
         avoidance_sodium_nitrite=result["avoidance_sodium_nitrite"],
         avoidance_artificial_sweeteners=result["avoidance_artificial_sweeteners"],
@@ -60,7 +77,10 @@ def analyze_and_save_product_tags(
         avoidance_preservatives=result["avoidance_preservatives"],
     )
 
-
     db.add(tag)
+
+    ingredient.ai_summary = result.get("ai_summary") or \
+        "原材料表示から、商品の特徴を推測した参考情報です。"
+
     db.commit()
     return tag

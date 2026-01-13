@@ -19,6 +19,7 @@ export default function RegisterProductPage() {
   const [productName, setProductName] = useState("");
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [ingredients, setIngredients] = useState("");
+  const [nutritionText, setNutritionText] = useState("");
 
   // ===== preview =====
   const [frontImage, setFrontImage] = useState<string | null>(null);
@@ -81,15 +82,25 @@ export default function RegisterProductPage() {
       const url = await uploadImage(file, `products/back/${crypto.randomUUID()}`);
       setBackImageUrl(url);
 
-      const ocrRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr/ingredients`, {
+      const ingredientsRes = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr/ingredients`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image_url: url }),
+        }
+      );
+      const ingredientsData = await ingredientsRes.json();
+      setIngredients(ingredientsData.ingredients_text ?? "");
+
+      // 栄養成分OCR
+      const nutritionRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/ai/ocr/nutrition`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image_url: url }),
       });
-
-      if (!ocrRes.ok) throw new Error();
-      const ocrData = await ocrRes.json();
-      setIngredients(ocrData.ingredients_text);
+      const nutritionData = await nutritionRes.json();
+      setNutritionText(nutritionData.nutrition_text ?? "");
 
       // カテゴリ分類
       const nameForClassify = productName?.trim() || "不明";
@@ -150,6 +161,7 @@ export default function RegisterProductPage() {
             back: backImageUrl,
           },
           ingredients_text: ingredients,
+          nutrition_text: nutritionText || null,
         }),
       });
 

@@ -77,3 +77,26 @@ async def ocr_ingredients(image_url: str) -> IngredientOCRResponse:
         ingredients_text=ingredients_text,
         product_type=product_type,
     )
+
+
+async def ocr_nutrition(image_url: str) -> dict:
+    response = client.responses.create(
+        model="gpt-4o-mini",
+        input=[{
+            "role": "user",
+            "content": [
+                {
+                    "type": "input_text",
+                    "text": "この画像から「栄養成分表示」のみを、原文どおりに文字起こししてください。数値・単位・改行を含めてそのまま出力してください。"
+                },
+                {
+                    "type": "input_image",
+                    "image_url": image_url
+                }
+            ]
+        }]
+    )
+
+    return {
+        "nutrition_text": response.output_text
+    }

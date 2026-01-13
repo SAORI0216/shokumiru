@@ -28,8 +28,7 @@ def create_product(
             category_id=body.category_id,
         )
         db.add(product)
-        db.commit()
-        db.refresh(product)
+        db.flush()
 
         # user_products
         user_product = UserProduct(
@@ -50,18 +49,17 @@ def create_product(
         ingredient = ProductIngredient(
             product_id=product.id,
             ingredients_text=body.ingredients_text,
+            nutrition_text=body.nutrition_text,
         )
         db.add(ingredient)
-
-        db.commit()
+        db.flush()
 
         # 自動AI解析
         analyze_and_save_product_tags(
             db=db,
             product_id=product.id,
-            ingredients_text=body.ingredients_text,
-            claims_text=None,
         )
+        db.commit()
 
         return {"id": product.id}
 

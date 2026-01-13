@@ -3,10 +3,12 @@ from app.schemas.ingredient_analysis import (
     OCRRequest,
     ProductNameOCRResponse,
     IngredientOCRResponse,
+    NutritionOCRResponse,
 )
 from app.services.ocr_service import (
     ocr_product_name,
     ocr_ingredients,
+    ocr_nutrition, 
 )
 
 router = APIRouter(prefix="/ai/ocr", tags=["ai"])
@@ -26,3 +28,7 @@ async def product_name_ocr(payload: OCRRequest):
 )
 async def ingredients_ocr(payload: OCRRequest):
     return await ocr_ingredients(payload.image_url)
+
+@router.post("/nutrition", response_model=NutritionOCRResponse)
+async def nutrition_ocr(payload: OCRRequest):
+    return await ocr_nutrition(payload.image_url)
