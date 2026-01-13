@@ -35,19 +35,17 @@ export default function PremiumPage() {
       >
         <div className="absolute inset-0 bg-white/10" />
         <div className="relative z-10">
-          <div className="w-full bg-white shadow-sm">
-            <div className="relative mx-auto flex max-w-[375px] items-center px-4 py-5">
-              <button
-                onClick={() => router.back()}
-                className="absolute left-6 text-xl font-bold text-text-base"
-              >
-                &lt;
-              </button>
-              <h1 className="mx-auto text-lg font-bold text-text-base">プレミアム会員登録</h1>
-            </div>
+          <div className="relative mx-auto flex max-w-[375px] items-center px-4 py-5">
+            <button
+              onClick={() => router.back()}
+              className="absolute left-6 text-xl font-bold text-text-base"
+            >
+              &lt;
+            </button>
+            <h1 className="mx-auto text-lg font-bold text-text-base">プレミアム会員登録</h1>
           </div>
           <main className="px-4">
-            <div className="mx-auto mt-6 rounded-xl bg-white/95 px-6 py-8 shadow-md animate-fade-in">
+            <div className="mx-auto rounded-xl bg-white/95 px-6 py-8 shadow-md animate-fade-in">
               <p className="text-sm font-bold text-text-base">
                 プレミアム会員になるとさらに細かいフィルタの設定が可能になります！
               </p>
