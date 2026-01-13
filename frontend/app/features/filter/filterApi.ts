@@ -1,4 +1,3 @@
-// app/features/filter/filterApi.ts
 import { FilterData } from "@/app/lib/types/filter";
 import { convertFilterToBackend } from "./useFilter";
 import { apiFetch } from "@/app/lib/api";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import ProductSearchForm from "@/app/components/ProductSearchForm";
 import ProductCard from "@/app/components/ProductCard";
 import { useFilter } from "@/app/context/FilterContext";
@@ -25,6 +25,7 @@ type Product = {
 export default function CategoryDetailPage() {
   const params = useParams<{ id: string }>();
   const categoryId = Number(params.id);
+  const router = useRouter();
 
   const { filterId } = useFilter(); // ★ FilterContext から取得
 
@@ -74,10 +75,28 @@ export default function CategoryDetailPage() {
           }}
         />
 
-        {/* カテゴリ名 */}
-        <h1 className="mt-4 mb-4 text-lg font-bold text-center text-accent">
-          {category ? category.name : "該当するカテゴリがありません"}
-        </h1>
+        <div className="relative mt-4 mb-4 flex items-center justify-center">
+          {/* 戻るボタン */}
+          <button
+            onClick={() => router.back()}
+            className="
+              absolute left-0
+              p-2
+              text-accent text-sm font-bold
+              transition
+              hover:opacity-70
+              hover:-translate-x-0.5
+            "
+            aria-label="戻る"
+          >
+            &lt;
+          </button>
+
+          {/* カテゴリ名 */}
+          <h1 className="text-lg font-bold text-accent text-center">
+            {category ? category.name : "該当するカテゴリがありません"}
+          </h1>
+        </div>
 
         {/* 商品グリッド */}
         {loading ? (

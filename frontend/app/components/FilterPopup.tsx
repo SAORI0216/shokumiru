@@ -142,11 +142,16 @@ export default function FilterPopup({ isOpen, onClose, userFilters }: FilterPopu
           overflow-y-auto transition-all duration-500
           ${isOpen ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}
       >
-        {/* タイトル + 閉じるボタン（完全再現） */}
+        {/* タイトル + 閉じるボタン */}
         <div className="relative mb-4">
           <h2 className="text-center text-lg font-bold text-text-base">
             {selectedFilter ? `${selectedFilter.filter_name}さんのフィルタ` : "ユーザーを選択する"}
           </h2>
+          {!selectedFilter && (
+            <p className="mt-1 text-center text-[12px] text-text-base">
+              ※登録できるのは最大2人までです
+            </p>
+          )}
           <button
             onClick={onClose}
             className="absolute right-0 top-0 flex h-8 w-8 items-center justify-center"
