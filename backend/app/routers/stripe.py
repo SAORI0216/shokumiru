@@ -11,20 +11,16 @@ if not stripe_secret_key:
 
 stripe.api_key = stripe_secret_key
 
+PRICE_ID = "price_1Sp76wBb44lIRc1wFST8jyV9"
+
 @router.post("/create-checkout-session")
 def create_checkout_session():
     session = stripe.checkout.Session.create(
         payment_method_types=["card"],
-        mode="payment",
+        mode="subscription",
         line_items=[
             {
-                "price_data":{
-                    "currency":"jpy",
-                    "product_data":{
-                        "name":"プレミアム会員"
-                    },
-                    "unit_amount": 550
-                },
+                "price": PRICE_ID,
                 "quantity": 1,
             }
         ],

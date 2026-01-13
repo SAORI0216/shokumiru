@@ -4,11 +4,13 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Button from "@/app/components/Button";
 import AuthGuard from "@/app/components/AuthGuard";
 import { useEffect, useState } from "react";
+import { useToast } from "@/app/hooks/useToast";
 
 export default function PremiumPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const {showToast} = useToast();
 
   // 決済開始
   const handleCheckout = async () => {
