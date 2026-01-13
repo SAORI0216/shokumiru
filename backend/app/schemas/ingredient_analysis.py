@@ -22,3 +22,6 @@ class ProductNameOCRResponse(BaseModel):
 #裏面用
 class IngredientOCRResponse(BaseModel):
     ingredients_text: Optional[str] = None
+
+class NutritionOCRResponse(BaseModel):
+    nutrition_text: str | None = None

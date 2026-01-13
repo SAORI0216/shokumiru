@@ -1,5 +1,3 @@
-# app/services/category_classify_service.py
-
 from openai import OpenAI
 from app.schemas.category_analysis import CategoryClassifyResponse
 import json
@@ -21,7 +19,8 @@ async def classify_category(product_name: str) -> CategoryClassifyResponse:
   （例：クッキー、ビスケット、サブレ、ケーキ、プリン、ゼリー、アイス 等）
 
 【最優先ルール】
-- 商品名に上記定義に該当する語が1つでも含まれている場合は、
+- 商品名に上記定義に該当する語が1つでも含まれている場合または、
+  お惣菜と断定できない場合には、
   他の条件をすべて無視して必ず 3 を返す。
 
 【補足ルール】

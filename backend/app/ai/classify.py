@@ -8,4 +8,6 @@ def classify_ingredients(normalized_json: dict) -> dict:
         json.dumps(normalized_json, ensure_ascii=False)
     )
     response = call_llm(prompt)
+    print("=== RAW LLM RESPONSE (classify) ===")
+    print(response)
     return json.loads(response)

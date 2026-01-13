@@ -8,15 +8,18 @@ CLASSIFY_INGREDIENTS_PROMPT = """
 
 {
   "ingredients": ["正規化された成分名", "..."],
-  "allergen_notes": ["注意書き由来の語", "..."]
+  "allergen_notes": ["注意書き由来の語", "..."],
+  "claims_text": "パッケージ説明・特徴文（存在しない場合は空文字）"
 }
 
 【重要な前提】
 - ingredients は原材料表示に書かれている成分です
 - allergen_notes は「一部に◯◯を含む」などの注意書き由来です
 - 表示に明示されている情報のみを根拠にしてください
-- 推測や断定は避け、不明な場合は false にしてください
 - 出力は必ず指定された JSON 形式のみとしてください
+- ai_summary は必ず1文で、「主原料」「食品カテゴリ」「特徴」を含めてください。
+- restriction_vegan_confidence は"high" / "medium" / "unknown" のいずれかのみを返してください
+
 
 ---
 
@@ -36,42 +39,59 @@ CLASSIFY_INGREDIENTS_PROMPT = """
 【判定基準】
 - ingredients または allergen_notes に、
   該当アレルゲン名、またはそれを明確に含む語が
-  明示されている場合のみ true
+  明示されている場合は true
 - 曖昧な場合や推測のみの場合は false
 
 ---
 
 ## 2. 食事制限判定（DB: restriction_*）
 
-### restriction_vegan
-- 以下のいずれかを満たす場合は true とする
+### restriction_vegan_confidence
 
-  1. claims_text に以下の語が明示されている場合
-     - ヴィーガン
-     - ビーガン
-     - ヴィーガン対応
-     - 動物性原料不使用
-     - プラントベース
+以下の条件で判定してください。
 
-  2. ingredients および allergen_notes に、
-     明確な動物性原料（肉・魚・乳・卵・はちみつ・ゼラチン等）が
-     含まれていない場合
+【基本方針】
+- 明示されている原材料情報のみを根拠に、
+- ヴィーガンである「確信度」を以下の3段階で判定してください。
 
-- ingredients または allergen_notes に、
-  明確な動物性原料が含まれている場合は false とする
+- high
+- medium
+- unknown
 
-- 上記いずれにも該当しない場合は false とする
+【判定基準】
+
+- high：
+  動物性原料が明示されておらず、
+  ヴィーガンの可能性が高い場合
+
+- medium：
+  動物性原料は明示されていないが、
+  表示情報が限定的でヴィーガンと断定できない場合
+
+- unknown：
+  判断に必要な情報が不足している場合
+
+【unknown にしてよい条件】
+- 推測が必要な場合
+- 表示情報が曖昧な場合
+
+【絶対ルール】
+- 推測のみを理由に low / false 相当の判断をしてはいけません
+- 「乳化剤」「香料」「酵母エキス」「香辛料」などは
+  動物由来と明示されていない限り
+  confidence を下げる理由にはなりません
 
 
 ### restriction_glutenfree
-- claims_text に以下の語が明示されている場合のみ true
-  - グルテンフリー
-  - グルテン不使用
-  - Gluten Free
-  - 小麦粉不使用
-- ingredients または allergen_notes に
-  小麦・大麦・ライ麦・そば等が含まれている場合は false
-- 上記以外の場合は false（不明扱い）
+
+【判定ルール】
+- allergen_wheat が true の場合のみ false
+- allergen_wheat が false の場合は true
+
+【重要】
+- ingredients / allergen_notes を直接見て再判定してはいけません
+- 必ず「allergen_wheat の結果」のみを根拠にしてください
+
 
 ---
 
@@ -114,18 +134,15 @@ CLASSIFY_INGREDIENTS_PROMPT = """
 
 ## 5. 補足情報（ai_summary）
 
-- ai_summary は、原材料表示や商品名・カテゴリなどから
-  「商品全体の性質や利用シーン」を推測して説明する補足文です
-- 原材料をそのまま列挙した説明は避けてください
-- すでに明らかな情報（小麦粉・砂糖が含まれる等）の
-  繰り返し説明は行わないでください
-  - 食品カテゴリ（例：レトルト食品、調理済み食品など）や
-  食べ方・用途についての推測は行って構いません
-- この要約は参考情報であり、正確性は保証されません
-- 断定的な表現は避け、
-  「〜と考えられます」「〜が含まれている可能性があります」
-  などの表現を用いてください
-- 原材料表示および判定結果と矛盾しない内容にしてください
+あなたは「商品紹介文を1文で要約する担当」です。
+以下の情報を必ず総合的に使ってください。
+
+- ingredients（主原料・特徴的な原料）
+- claims_text（パッケージに書かれている特徴文）
+- 原材料の構成から推測できる食品カテゴリや食感・味の傾向
+
+【出力例】
+- 「豆乳を主原料としたスイーツで、やさしい甘さと口当たりが特徴の商品と考えられます。」
 
 ---
 
@@ -143,7 +160,7 @@ CLASSIFY_INGREDIENTS_PROMPT = """
   "allergen_shrimp": false,
   "allergen_crab": false,
 
-  "restriction_vegan": false,
+  "restriction_vegan_confidence": "unknown",
   "restriction_glutenfree": false,
 
   "nutrient_low_carb": false,
