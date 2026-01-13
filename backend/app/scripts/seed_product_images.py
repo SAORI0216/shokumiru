@@ -65,6 +65,11 @@ def seed_product_images(db: Session):
             "https://firebasestorage.googleapis.com/v0/b/teamb-finalproject.firebasestorage.app/o/product-images%2Fcake_back.png?alt=media&token=3a4fa73f-0ab4-48d5-9c21-d0c80cf145cc",
         ),
         (
+            "豆乳たっぷりチョコレート",
+            "https://firebasestorage.googleapis.com/v0/b/teamb-finalproject.firebasestorage.app/o/product-images%2Fchocolate_front.jpg?alt=media&token=6068eddf-cd67-4bf4-88a0-2da090120fab",
+            "https://firebasestorage.googleapis.com/v0/b/teamb-finalproject.firebasestorage.app/o/product-images%2Fchocolate_back.png?alt=media&token=e96a43ec-1ea0-4385-a427-fa2207aa42f1",
+        ),
+        (
             "プロテイングミ",
             "https://firebasestorage.googleapis.com/v0/b/teamb-finalproject.firebasestorage.app/o/product-images%2Fgummy_front.jpg?alt=media&token=31258962-f2ad-4137-ad33-4e568c1b783a",
             "https://firebasestorage.googleapis.com/v0/b/teamb-finalproject.firebasestorage.app/o/product-images%2Fgummy_back.png?alt=media&token=83dea5a9-3c76-4806-8a86-b2a460a2bf8e",
