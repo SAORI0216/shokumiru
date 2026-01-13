@@ -22,15 +22,22 @@ def build_features(tag: ProductTag) -> dict[str, bool]:
     for column in tag.__table__.columns:
         name = column.name
 
-        if name.startswith(("restriction_", "nutrient_", "avoidance_")):
+         # restriction / nutrient は true のときだけ
+        if name.startswith(("restriction_", "nutrient_")):
             if getattr(tag, name):
                 key = (
                     name
                     .replace("restriction_", "")
                     .replace("nutrient_", "")
-                    .replace("avoidance_", "")
                 )
                 features[key] = True
+
+        # avoidance は false のときだけ（＝不使用）
+        elif name.startswith("avoidance_"):
+            if not getattr(tag, name):
+                key = name.replace("avoidance_", "")
+                features[key] = False
+
     return features
 
 def build_allergens(tag: ProductTag) -> list[dict]:

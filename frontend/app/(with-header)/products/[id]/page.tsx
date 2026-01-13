@@ -25,11 +25,14 @@ const FEATURE_LABELS: Record<string, string> = {
   low_fat: "低脂質",
   high_protein: "高たんぱく",
   low_calorie: "低カロリー",
-  sodium_nitrite: "亜硝酸ナトリウム",
-  artificial_sweeteners: "合成甘味料",
-  synthetic_colorings: "合成着色料",
-  preservatives: "合成保存料",
 };
+
+const NEGATIVE_FEATURES = {
+  sodium_nitrite: "発色剤なし",
+  artificial_sweeteners: "合成甘味料なし",
+  synthetic_colorings: "合成着色料なし",
+  preservatives: "合成保存料なし",
+} as const;
 
 export default function ProductDetailPage() {
   const params = useParams<{ id: string }>();
@@ -131,14 +134,34 @@ export default function ProductDetailPage() {
         <div className="mt-6">
           <p className="mb-2 text-sm font-bold text-text-base">この商品の特徴</p>
           <div className="flex flex-wrap gap-2">
+            {/* true のときに出すタグ */}
             {Object.entries(product.features)
-              .filter(([, enabled]) => enabled)
+              .filter(([key, enabled]) => enabled && FEATURE_LABELS[key])
               .map(([key]) => (
                 <span
                   key={key}
                   className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white"
                 >
-                  {FEATURE_LABELS[key] ?? key}
+                  {FEATURE_LABELS[key]}
+                </span>
+              ))}
+
+            {/* false のときに出す「不使用」タグ */}
+            {Object.entries(NEGATIVE_FEATURES)
+              .filter(([key]) => product.features[key] === false)
+              .map(([key, label]) => (
+                <span
+                  key={key}
+                  className="
+  rounded-full
+  border border-accent
+  bg-white
+  px-3 py-1
+  text-xs font-semibold
+  text-accent
+"
+                >
+                  {label}
                 </span>
               ))}
           </div>

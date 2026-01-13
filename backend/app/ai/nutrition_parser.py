@@ -20,7 +20,7 @@ def parse_nutrition_text(text: str) -> dict:
 def nutrition_flags_from_values(values: dict) -> dict[str, bool]:
     fat = values.get("fat")
     protein = values.get("protein")
-    sugar = values.get("sugar")
+    sugar = values.get("sugar") or values.get("carbs")
     calorie = values.get("calorie")
 
     return {
