@@ -30,7 +30,7 @@ export default function RegisterProductPage() {
   const [backImageUrl, setBackImageUrl] = useState<string | null>(null);
 
   // ===== loading =====
-  const [ocrLoading, setOcrLoading] = useState(false);
+  const [ocrLoadingCount, setOcrLoadingCount] = useState(0);
   const [submitLoading, setSubmitLoading] = useState(false);
 
   // ===== Firebase upload =====
@@ -47,9 +47,8 @@ export default function RegisterProductPage() {
 
     setFrontImage(URL.createObjectURL(file));
 
+    setOcrLoadingCount((c) => c + 1);
     try {
-      setOcrLoading(true);
-
       const url = await uploadImage(file, `products/front/${crypto.randomUUID()}`);
       setFrontImageUrl(url);
 
@@ -65,7 +64,7 @@ export default function RegisterProductPage() {
     } catch {
       showToast("表面画像の解析に失敗しました");
     } finally {
-      setOcrLoading(false);
+      setOcrLoadingCount((c) => c - 1);
     }
   }
 
@@ -76,9 +75,9 @@ export default function RegisterProductPage() {
 
     setBackImage(URL.createObjectURL(file));
 
-    try {
-      setOcrLoading(true);
+    setOcrLoadingCount((c) => c + 1);
 
+    try {
       const url = await uploadImage(file, `products/back/${crypto.randomUUID()}`);
       setBackImageUrl(url);
 
@@ -126,7 +125,7 @@ export default function RegisterProductPage() {
       showToast("裏面画像の解析に失敗しました");
       setCategoryId(7); // 保険
     } finally {
-      setOcrLoading(false);
+      setOcrLoadingCount((c) => c - 1);
     }
   }
 
@@ -151,7 +150,7 @@ export default function RegisterProductPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${idToken}`, // ★ 追加
+          Authorization: `Bearer ${idToken}`,
         },
         body: JSON.stringify({
           product_name: productName || undefined,
@@ -194,7 +193,6 @@ export default function RegisterProductPage() {
           {["front", "back"].map((side) => {
             const isFront = side === "front";
             const img = isFront ? frontImage : backImage;
-            const label = isFront ? "パッケージおもて" : "パッケージうら";
 
             return (
               <label key={side} className="group flex cursor-pointer flex-col items-center gap-2">
@@ -215,7 +213,11 @@ export default function RegisterProductPage() {
                   "
                 >
                   {img ? (
-                    <img src={img} alt={label} className="h-full w-full object-cover" />
+                    <img
+                      src={img}
+                      alt={isFront ? "パッケージおもて" : "パッケージうら"}
+                      className="h-full w-full object-cover"
+                    />
                   ) : (
                     <div className="flex flex-col items-center text-sm text-text-base/80">
                       <span className="text-xl transition-transform duration-200 group-hover:scale-110">
@@ -225,14 +227,28 @@ export default function RegisterProductPage() {
                     </div>
                   )}
                 </div>
-                <span className="text-sm font-semibold text-text-base">{label}</span>
+                <span className="text-center text-sm font-semibold text-text-base leading-tight">
+                  {isFront ? (
+                    <>
+                      パッケージおもて
+                      <br />
+                      <span className="text-xs font-normal text-text-base/70">（商品名）</span>
+                    </>
+                  ) : (
+                    <>
+                      パッケージうら
+                      <br />
+                      <span className="text-xs font-normal text-text-base/70">（原材料）</span>
+                    </>
+                  )}
+                </span>
               </label>
             );
           })}
         </div>
         {/* 解析中表示 */}
-        {ocrLoading && (
-          <p className="mt-2 text-sm text-[#FF0505] text-center">
+        {ocrLoadingCount > 0 && (
+          <p className="mt-3 text-center text-sm font-bold text-[#FF0505]/60 animate-pulse">
             解析中です…（5〜10秒ほどかかります）
           </p>
         )}
@@ -327,7 +343,7 @@ export default function RegisterProductPage() {
           <Button
             className="w-[140px] bg-primary text-white px-4 py-3 text-base rounded-xl"
             onClick={handleSubmit}
-            disabled={ocrLoading || submitLoading}
+            disabled={ocrLoadingCount > 0 || submitLoading}
           >
             {submitLoading ? "処理中..." : "登録する"}
           </Button>
