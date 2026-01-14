@@ -10,7 +10,7 @@ export default function PremiumPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const {showToast} = useToast();
+  const { showToast } = useToast();
 
   // 決済開始
   const handleCheckout = async () => {
