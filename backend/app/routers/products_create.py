@@ -12,11 +12,12 @@ from app.models.user_product import UserProduct
 
 from app.schemas.products_create import ProductCreateRequest
 from app.ai.service import analyze_and_save_product_tags
+from app.core.redis import get_redis
 
 router = APIRouter(prefix="/products", tags=["products"])
 
 @router.post("")
-def create_product(
+async def create_product(
     body: ProductCreateRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -60,6 +61,16 @@ def create_product(
             product_id=product.id,
         )
         db.commit()
+
+        # キャッシュ削除
+        try:
+            redis = get_redis()
+            pattern = f"category:{body.category_id}:products:filter:*"
+            keys = await redis.keys(pattern)
+            if keys:
+                await redis.delete(*keys)
+        except Exception as e:
+            print("Cache delete failed:", e)
 
         return {"id": product.id}
 
