@@ -12,6 +12,9 @@ from app.routers import auth
 from app.routers import stripe
 from app.routers import my_products
 from fastapi.openapi.utils import get_openapi
+from redis.asyncio import Redis
+import os
+from app.core import redis as redis_module
 
 
 
@@ -30,8 +33,21 @@ def status():
     return {"status": "ok"}
 
 @app.on_event("startup")
-def startup_event():
+async def startup_event():
+    # Firebase初期化
     initialize_firebase()
+
+    #Redis初期化
+    redis_module.redis = Redis(
+        host=os.getenv("REDIS_HOST","redis"),
+        port=int(os.getenv("REDIS_PORT", 6379)),
+        decode_responses=True,
+    )
+    try:
+        await redis_module.redis.ping()
+        print("✅ Redis connected")
+    except Exception as e:
+        print("❌ Redis connection failed:", e)
 
 def custom_openapi():
     if app.openapi_schema:
@@ -58,6 +74,10 @@ def custom_openapi():
 
 app.openapi = custom_openapi
 
+@app.on_event("shutdown")
+async def shutdown():
+    if redis_module.redis:
+        await redis_module.redis.close()
 
 app.include_router(products_create.router)
 app.include_router(products_ai.router)
