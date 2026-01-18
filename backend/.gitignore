@@ -1,0 +1,26 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Env
+.env
+.env.*
+
+# Virtual environments（使ってないなら不要）
+venv/
+.venv/
+
+# MyPy / Pyright などの cache
+.mypy_cache/
+.pyright/
+
+# Docker volumes（誤って大量に commit 防止）
+postgres-data/
+redis-data/
+
+# OS
+.DS_Store
+
+# Firebase service account
+serviceAccountKey.json

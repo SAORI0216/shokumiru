@@ -1,0 +1,325 @@
+openapi: 3.0.0
+info:
+  title: 成分かんたん比較アプリ「しょくみる」
+  version: 1.1.0
+
+servers:
+  - url: http://localhost:4000
+
+tags:
+  - name: Categories
+  - name: Products
+  - name: UserFilters
+  - name: Users
+
+paths:
+  # ==================================================
+  # カテゴリ
+  # ==================================================
+  /categories:
+    get:
+      summary: カテゴリ一覧を取得する
+      tags: [Categories]
+      responses:
+        "200":
+          description: カテゴリ一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    get:
+      summary: カテゴリ詳細＋商品一覧を取得する（マイフィルタ適用済）
+      tags: [Categories, Products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: categories.id
+      responses:
+        "200":
+          description: カテゴリ内の商品一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  category:
+                    $ref: "#/components/schemas/Category"
+                  products:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Product"
+                required: [category, products]
+        "404":
+          description: カテゴリが存在しない
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  # ==================================================
+  # 商品
+  # ==================================================
+  /products:
+    post:
+      summary: 商品を登録する（画像アップロード → OCR → AI解析）
+      tags: [Products]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                front_image:
+                  type: string
+                  format: binary
+                  description: 商品パッケージ表面画像
+                back_image:
+                  type: string
+                  format: binary
+                  description: 成分表・栄養成分表が写った裏面画像
+                product_name:
+                  type: string
+                  description: 商品名
+                category_id:
+                  type: integer
+                  description: categories.id
+              required:
+                - back_image
+                - product_name
+                - category_id
+      responses:
+        "201":
+          description: 商品登録完了
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetail"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /products/{id}:
+    get:
+      summary: 商品詳細を取得する
+      tags: [Products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: products.id
+      responses:
+        "200":
+          description: 商品詳細
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetail"
+        "404":
+          description: 商品が見つからない
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  # ==================================================
+  # ユーザー（Firebase認証前提）
+  # ==================================================
+  /users/me/products:
+    get:
+      summary: ログインユーザーが登録した商品一覧を取得する
+      tags: [Users, Products]
+      description: |
+        Firebase認証済みユーザーの firebase_uid を使用。
+        user_id をURLで指定する必要はありません。
+      responses:
+        "200":
+          description: 登録済み商品一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  # ==================================================
+  # マイフィルタ
+  # ==================================================
+  /filters:
+    get:
+      summary: 保存済みマイフィルタ一覧を取得する
+      tags: [UserFilters]
+      responses:
+        "200":
+          description: フィルタ一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserFilter"
+
+    post:
+      summary: マイフィルタを新規作成する
+      tags: [UserFilters]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserFilterInput"
+      responses:
+        "201":
+          description: 作成完了
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserFilter"
+
+  /filters/{id}:
+    put:
+      summary: マイフィルタを更新する
+      tags: [UserFilters]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: user_filters.id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserFilterInput"
+      responses:
+        "200":
+          description: 更新完了
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserFilter"
+
+# ==================================================
+# Components
+# ==================================================
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required: [id, name]
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        image_url:
+          type: string
+          nullable: true
+        category:
+          $ref: "#/components/schemas/Category"
+      required: [id, name, category]
+
+    ProductImages:
+      type: object
+      properties:
+        front:
+          type: string
+          nullable: true
+        back:
+          type: string
+          nullable: true
+
+    ProductDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          $ref: "#/components/schemas/Category"
+        images:
+          $ref: "#/components/schemas/ProductImages"
+        ingredients_text:
+          type: string
+          nullable: true
+        nutrition_text:
+          type: string
+          nullable: true
+        ai_summary:
+          type: string
+          nullable: true
+          description: AIによる補足情報（参考表示）
+        tags:
+          $ref: "#/components/schemas/TagSet"
+      required: [id, name, category, tags]
+
+    TagSet:
+      type: object
+      description: ユーザーが設定するマイフィルタ項目
+      properties:
+        egg:
+          type: boolean
+        milk:
+          type: boolean
+        wheat:
+          type: boolean
+        peanut:
+          type: boolean
+        vegan:
+          type: boolean
+        gluten_free:
+          type: boolean
+        low_sugar:
+          type: boolean
+        preservatives:
+          type: boolean
+
+    UserFilter:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        tags:
+          $ref: "#/components/schemas/TagSet"
+      required: [id, name, tags]
+
+    UserFilterInput:
+      type: object
+      properties:
+        name:
+          type: string
+        tags:
+          $ref: "#/components/schemas/TagSet"
+      required: [name, tags]

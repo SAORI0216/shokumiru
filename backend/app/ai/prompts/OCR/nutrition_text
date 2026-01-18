@@ -1,0 +1,18 @@
+response = client.responses.create(
+    model="gpt-4o-mini",
+    input=[{
+        "role": "user",
+        "content": [
+            {
+                "type": "input_text",
+                "text": "この画像から「栄養成分表示」のみを、原文どおりに文字起こししてください。数値・単位・改行を含めてそのまま出力してください。"
+            },
+            {
+                "type": "input_image",
+                "image_url": back_image_url
+            }
+        ]
+    }]
+)
+
+nutrition_text = response.output_text

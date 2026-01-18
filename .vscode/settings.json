@@ -1,0 +1,32 @@
+{
+  // 保存時に Prettier で自動整形
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+  // 保存時に ESLint でも自動修正
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "always",
+    "source.fixAll.eslint": "always"
+  },
+
+  // VSCode のデフォルトの JS/TS チェックを無効化（Next.js が独自に行うため）
+  "javascript.validate.enable": false,
+  "typescript.validate.enable": false,
+
+  // ESLint を VSCode に正しく認識させる
+  "eslint.enable": true,
+  "eslint.format.enable": true,
+
+  // Prettier と ESLint の競合を避ける
+  "prettier.requireConfig": true,
+
+  // Tailwind CSS の IntelliSense を強化（クラス並び順など）
+  "editor.quickSuggestions": {
+    "strings": true
+  },
+  "editor.inlineSuggest.enabled": true,
+  //Python の解析パス（VSCodeのエラー回避）
+  "python.analysis.extraPaths": [
+    "./backend/app"
+  ]
+}

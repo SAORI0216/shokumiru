@@ -1,0 +1,18 @@
+response = client.responses.create(
+    model="gpt-4o-mini",
+    input=[{
+        "role": "user",
+        "content": [
+            {
+                "type": "input_text",
+                "text": "この画像から原材料表示のみを、原文どおりに文字起こししてください。注意書き（「一部に◯◯を含む」など）も含めてください。"
+            },
+            {
+                "type": "input_image",
+                "image_url": back_image_url
+            }
+        ]
+    }]
+)
+
+ingredients_text = response.output_text

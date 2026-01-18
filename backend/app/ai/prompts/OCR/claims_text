@@ -1,0 +1,18 @@
+response = client.responses.create(
+    model="gpt-4o-mini",
+    input=[{
+        "role": "user",
+        "content": [
+            {
+                "type": "input_text",
+                "text": "この画像から商品説明や特徴文のみを文字起こししてください。原材料の羅列は含めないでください。"
+            },
+            {
+                "type": "input_image",
+                "image_url": front_image_url
+            }
+        ]
+    }]
+)
+
+claims_text = response.output_text
